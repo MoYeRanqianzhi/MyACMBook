@@ -5,7 +5,7 @@ struct CountForest {
     void pull(int p) { t[p].sum = t[t[p].l].sum + t[t[p].r].sum; }
     int add(int p, int l, int r, int x) {
         if (!p) p = node();
-        if (r-l == 1) { ++t[p].sum; return p; }
+        if (l+1 == r) { ++t[p].sum; return p; }
         int m = midpoint(l,r);
         if (x < m) t[p].l = add(t[p].l,l,m,x);
         else t[p].r = add(t[p].r,m,r,x);

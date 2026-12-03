@@ -15,13 +15,18 @@ struct LinkCut {
         if (b) t[b].f=y;
         pull(y); pull(x);
     }
+    // 旋转前先沿辅助树向上收集祖先，再从上往下翻转。
+    // 若直接看左右儿子，尚未下传的 rev 会让双旋选错方向。
     void splay(int x) {
         vector<int> path{x};
         while (!top(path.back())) path.push_back(t[path.back()].f);
         for (auto i=path.rbegin(); i!=path.rend(); ++i) push(*i);
         while (!top(x)) {
             int y=t[x].f, z=t[y].f;
-            if (!top(y)) rotate((t[y].c[1]==x)==(t[z].c[1]==y) ? y : x);
+            if (!top(y)) {
+                bool same = (t[y].c[1]==x) == (t[z].c[1]==y);
+                rotate(same ? y : x);
+            }
             rotate(x);
         }
     }
@@ -44,9 +49,18 @@ struct LinkCut {
     }
     bool cut(int x,int y) {
         makeRoot(x); access(y);
+        // 路径露出后，只能在 x、y 紧邻时断边，不能切断中间一整段。
         if (t[y].c[0]!=x || t[x].c[1]) return false;
         t[y].c[0]=t[x].f=0; pull(y); return true;
     }
-    void set(int x,ll v) { access(x); t[x].v=v; pull(x); }
-    ll sum(int x,int y) { makeRoot(x); access(y); return t[y].sum; }
+    void set(int x,ll v) {
+        access(x);
+        t[x].v=v;
+        pull(x);
+    }
+    ll sum(int x,int y) {
+        makeRoot(x);
+        access(y);
+        return t[y].sum;
+    }
 };

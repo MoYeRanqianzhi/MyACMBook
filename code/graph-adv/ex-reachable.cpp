@@ -17,9 +17,8 @@ int main() {
     int n; cin >> n; vector<int> next(n), deg(n), order, reach(n);
     for (int& v : next) { cin >> v; --v; ++deg[v]; }
     for (int u=0; u<n; ++u) if (!deg[u]) order.push_back(u);
-    for (int i=0; i<sz(order); ++i) {
-        int v=next[order[i]]; if (!--deg[v]) order.push_back(v);
-    }
+    for (int i=0; i<sz(order); ++i)
+        if (int v=next[order[i]]; --deg[v]==0) order.push_back(v);
     for (int u=0; u<n; ++u) if (deg[u] && !reach[u]) {
         vector<int> cycle; int v=u;
         do { cycle.push_back(v); v=next[v]; } while (v!=u);
