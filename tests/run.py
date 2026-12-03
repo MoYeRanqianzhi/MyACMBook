@@ -39,7 +39,7 @@ def run(command, cwd, timeout=None):
 
 def compile_cpp(args):
     # g++ should emit no diagnostic output at all on a clean build.
-    output = run(["g++", "-std=c++17", *args], ROOT)
+    output = run(["g++", "-std=c++20", *args], ROOT)
     if output:
         raise ValueError(output)
 

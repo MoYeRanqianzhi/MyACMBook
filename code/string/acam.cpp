@@ -27,8 +27,7 @@ struct ACAM {
 };
 // 用法：统计每个模式串在文本中出现的次数
 //   vector<int> cnt(ac.nx.size());
-//   int u = 0;
-//   for (char ch : text) cnt[u = ac.nx[u][ch - 'a']]++;
+//   for (int u = 0; char ch : text) cnt[u = ac.nx[u][ch - 'a']]++;
 //   for (int i = ac.order.size() - 1; i >= 0; i--)
 //       cnt[ac.fail[ac.order[i]]] += cnt[ac.order[i]];
 //   第 i 个模式串的答案 = cnt[end[i]]

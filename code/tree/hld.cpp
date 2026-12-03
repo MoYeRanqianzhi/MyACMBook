@@ -4,11 +4,9 @@ struct HLD {
     HLD(const vector<vector<int>>& g, int root)
         : n(g.size()), par(n, -1), dep(n), heavy(n, -1), top(n), pos(n), siz(n, 1) {
         vector<int> order{root};  // BFS 序，不用递归
-        for (int i = 0; i < (int)order.size(); i++) {
-            int u = order[i];
-            for (int v : g[u])
+        for (int i = 0; i < (int)order.size(); i++)
+            for (int u = order[i]; int v : g[u])
                 if (v != par[u]) par[v] = u, dep[v] = dep[u] + 1, order.push_back(v);
-        }
         for (int i = (int)order.size() - 1; i > 0; i--) {
             int u = order[i], p = par[u];
             siz[p] += siz[u];
