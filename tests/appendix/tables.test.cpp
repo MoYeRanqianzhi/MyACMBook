@@ -98,7 +98,7 @@ int main() {
         string bound=to_string(bits)+" 位最大能存 $"+to_string(n)+"! = "+to_string(f)+"$";
         assert(book.find(bound)!=string::npos);
     }
-    // 词条的排序和拼写也属于纸上查表的接口。
+    // 术语表要按英文字母顺序排列：纸上查词全靠这个顺序，所以顺序和拼写都要检查。
     string marker="header: ([英文], [题面中的含义]),";
     size_t at=book.find(marker); assert(at!=string::npos);
     istringstream glossary(book.substr(at+marker.size()+1));
