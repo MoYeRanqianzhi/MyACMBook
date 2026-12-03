@@ -23,7 +23,7 @@ bool isPrime(u64 n) {
     }
     return true;
 }
-// 两个余数相加也可能超出 64 位，先比较到模数的距离。
+// 计算 (v * v + c) mod n。n 接近 2^64 时两个余数直接相加会溢出，所以先和 n - c 比较。
 u64 rhoStep(u64 v, u64 c, u64 n) {
     u64 r = mulMod(v, v, n);
     return r >= n - c ? r - (n - c) : r + c;
@@ -39,7 +39,7 @@ u64 pollard(u64 n) {  // 返回合数 n 的一个非平凡因子
             for (int i = 0; i < 64; i++)
                 x = f(x), y = f(f(y)), q = mulMod(q, x > y ? x - y : y - x, n);
             d = gcd(q, n);
-            if (d == n) {  // 一次攒多了，退回去逐步求
+            if (d == n) {  // 这一批累乘后得到 n，退回去逐个检查
                 x = xs, y = ys, d = 1;
                 while (d == 1) x = f(x), y = f(f(y)), d = gcd(x > y ? x - y : y - x, n);
             }

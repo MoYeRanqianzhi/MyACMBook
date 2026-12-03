@@ -1,4 +1,4 @@
-// 先抄 sieve、mobius。小参数查表，大参数同时记下两种前缀和。
+// 要先抄 sieve 和 mobius。不超过 B 的参数直接查表，更大的参数算过一次后存进 memo。
 struct DuSieve {
     vector<ll> ph, mu;
     map<int, pair<ll, ll>> memo;

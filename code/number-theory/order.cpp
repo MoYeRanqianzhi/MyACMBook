@@ -4,7 +4,7 @@ ll eulerPhi(int m) {
     for (auto [p, e] : trialFactor(m)) v = v / p * (p - 1);
     return v;
 }
-ll order(ll a, int m) {  // a 与 m 互质，正次幂才可能回到 1
+ll order(ll a, int m) {  // 要求 a 与 m 互质，否则 a 的正次幂不会等于 1
     ll k = eulerPhi(m);
     for (auto [p, e] : trialFactor(k))
         while (k % p == 0 && qpow(a, k / p, m) == 1) k /= p;
