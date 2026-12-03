@@ -41,7 +41,9 @@
   if starts.len() == 0 { none } else { starts.last() }
 }
 
-// 当前页最近的二级标题（节），用于页眉。
+// 页眉显示的节：本页页首正处在哪一节，就显示哪一节。
+// 取本页之前开始的最后一节；若某节正好从本页最上方开始，也算作页首所在的节。
+// 本页之前没有任何节时（章首页之后的第一页等），取本页开始的第一节。
 #let current-section() = {
   let here-page = here().page()
   let chapter = current-chapter()
@@ -50,7 +52,13 @@
     let p = h.location().page()
     p <= here-page and p >= chapter.location().page()
   })
-  if secs.len() == 0 { none } else { secs.last() }
+  if secs.len() == 0 { return none }
+  let at-top(h) = {
+    let pos = h.location().position()
+    pos.page < here-page or pos.y < 40mm
+  }
+  let started = secs.filter(at-top)
+  if started.len() > 0 { started.last() } else { secs.first() }
 }
 
 #let is-chapter-start() = {
@@ -90,6 +98,8 @@
       width: 100%,
       inset: (x: 7pt, top: 4.5pt, bottom: 4pt),
       below: 0pt,
+      // 标题栏与下面的代码粘在一起，不会单独留在页底。
+      sticky: true,
       stroke: (bottom: 0.4pt + gray-rule),
       text(size: 8.6pt, fill: ink)[
         #if prefix != none {
