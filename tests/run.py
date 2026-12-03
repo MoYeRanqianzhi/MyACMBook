@@ -178,7 +178,9 @@ def main():
     for src in tests:
         for mode in (["release"] if args.quick else MODES):
             jobs.append((f"{relative(src)} ({mode})", build_and_run, (src, mode, args.timeout)))
-    with ThreadPoolExecutor(max_workers=os.cpu_count() or 1) as pool:
+    # 每个 g++ 进程编译 bits/stdc++.h 要占几百 MB 内存；默认最多 4 路并行，可用环境变量 ACM_TEST_JOBS 调整。
+    jobs = int(os.environ.get("ACM_TEST_JOBS", "0")) or min(4, os.cpu_count() or 1)
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
         for ok, line in pool.map(check, jobs):
             print(line, flush=True)
             failures += not ok
