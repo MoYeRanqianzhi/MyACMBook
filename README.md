@@ -1,0 +1,34 @@
+# 算法竞赛赛场手册
+
+一本为 ICPC / CCPC 比赛现场设计的打印版速查手册：开头是比赛模板、C++ 语法速查与 STL / 库函数手册，
+后面按由浅入深的顺序收录各类算法模板与解题技巧。正文黑色、代码彩色高亮，黑白打印也能分辨。
+
+## 构建
+
+需要 [Typst](https://typst.app) 0.13 及书中用到的字体（Libertinus Serif、思源宋体 Source Han Serif、
+HarmonyOS Sans SC、JetBrainsMono NFM、New Computer Modern Math）。在仓库根目录执行：
+
+```
+typst compile --root . book/main.typ build/book.pdf
+```
+
+## 测试
+
+书中的每段代码都来自 `code/` 下的真实文件，并由 `tests/` 中的程序与暴力解法对拍：
+
+```
+python tests/run.py
+```
+
+需要 `g++`（C++17）。
+
+## 目录结构
+
+```
+book/main.typ          全书入口
+book/theme/            排版主题与代码配色
+book/chapters/         各章正文
+code/                  书中收录的代码（按章分目录）
+tests/                 代码测试
+docs/写作规范.md        内容、排版、代码与测试的约定
+```

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  印刷友好的浅色代码配色。
+  设计目标：彩色打印时各类记号颜色分明；黑白打印时仍能靠「亮度 + 字形」区分：
+    关键字   深蓝 + 粗体   → 灰度下最黑、最粗
+    类型     紫色          → 灰度下偏深，常规字重
+    字符串   绿色          → 灰度下中灰
+    数字     棕橙          → 灰度下中灰偏浅
+    注释     灰色 + 斜体   → 灰度下最浅，且为斜体
+    预处理   洋红 + 粗体   → 灰度下中深，粗体
+  所有颜色在白底上的对比度都不低于 4.5:1，保证小字号打印可读。
+-->
+<plist version="1.0">
+<dict>
+  <key>name</key>
+  <string>ACM Print Light</string>
+  <key>settings</key>
+  <array>
+    <dict>
+      <key>settings</key>
+      <dict>
+        <key>background</key>
+        <string>#FFFFFF</string>
+        <key>foreground</key>
+        <string>#1B1B1B</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>name</key>
+      <string>Comment</string>
+      <key>scope</key>
+      <string>comment, punctuation.definition.comment</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#6B6F76</string>
+        <key>fontStyle</key>
+        <string>italic</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>name</key>
+      <string>String</string>
+      <key>scope</key>
+      <string>string, punctuation.definition.string, constant.character</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#17702F</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>name</key>
+      <string>Number</string>
+      <key>scope</key>
+      <string>constant.numeric, constant.language</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#A34A00</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>name</key>
+      <string>Keyword</string>
+      <key>scope</key>
+      <string>keyword.control, keyword.operator.word, keyword.other, storage.modifier, keyword.operator.new, keyword.operator.delete, keyword.operator.sizeof, keyword.operator.cast, variable.language</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#0B3B8C</string>
+        <key>fontStyle</key>
+        <string>bold</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>name</key>
+      <string>Type</string>
+      <key>scope</key>
+      <string>storage.type, support.type, entity.name.type, entity.name.class, entity.name.struct, support.class</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#6A2A8C</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>name</key>
+      <string>Preprocessor</string>
+      <key>scope</key>
+      <string>meta.preprocessor, keyword.control.import, keyword.control.directive, punctuation.definition.directive, meta.preprocessor.include string</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#A3195B</string>
+        <key>fontStyle</key>
+        <string>bold</string>
+      </dict>
+    </dict>
+  </array>
+</dict>
+</plist>
