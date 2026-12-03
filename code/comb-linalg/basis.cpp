@@ -7,7 +7,7 @@ struct Basis {
     bool insert(ull x) {
         x = reduce(x);
         if (!x) return false;
-        b[bit_width(x) - 1] = x;  // 这一最高位尚无基向量
+        b[bit_width(x) - 1] = x;  // 还没有以这一位为最高位的基向量
         return true;
     }
     ull maximum(ull x = 0) const {

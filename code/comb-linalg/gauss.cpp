@@ -1,4 +1,4 @@
-// T 取 double 或 mint 的 Mint。返回 {秩, 一组解}，矛盾返回 {-1,{}}。
+// T 取 double 或 mint 中的 Mint。返回 {秩, 一组解}；方程组矛盾时返回 {-1, {}}。
 template<class T>
 pair<int, vector<T>> gauss(vector<vector<T>> a, int m, double eps = 1e-9) {
     int n = sz(a), r = 0; vector<int> col; vector<T> x(m);

@@ -1,4 +1,4 @@
-// 先抄 mint。perm 必须恰好列出群的所有元素，包含恒等变换。
+// 要先抄 mint。perm 必须列出群中的全部置换，每个恰好一次，包括恒等置换。
 Mint orbits(const vector<vector<int>>& perm, int colors) {
     Mint sum = 0;
     for (const auto& p : perm) {

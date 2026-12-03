@@ -1,4 +1,4 @@
-// 先抄 mint。换行时变号；用加行消元，保留主元来计算三角阵行列式。
+// 要先抄 mint。交换两行时行列式变号；消成上三角后，行列式是主对角线上各项的乘积。
 Mint det(vector<vector<Mint>> a) {
     Mint ans = 1;
     for (int j = 0; j < sz(a); j++) {
