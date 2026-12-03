@@ -6,7 +6,9 @@
 ## 构建
 
 需要 [Typst](https://typst.app) 0.13 及书中用到的字体（Libertinus Serif、思源宋体 Source Han Serif、
-HarmonyOS Sans SC、JetBrainsMono NFM、New Computer Modern Math）。在仓库根目录执行：
+方正小标宋 FZXiaoBiaoSong-B05S、华文楷体 STKaiti 或楷体 KaiTi、HarmonyOS Sans SC、JetBrainsMono NFM、
+New Computer Modern Math）。主题用到 Typst Universe 上的 `cjk-unbreak` 包，第一次编译时需要联网，
+Typst 会自动下载并缓存。在仓库根目录执行：
 
 ```
 typst compile --root . book/main.typ build/book.pdf
