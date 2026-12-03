@@ -315,12 +315,21 @@
   // 关闭连字：`<=`、`==`、`!=` 等必须按原样显示，抄写时不能有歧义。
   show raw: set text(font: font-mono, size: size-code, ligatures: false, features: (calt: 0))
   show raw.where(block: true): it => code-block(it)
-  show raw.where(block: false): it => box(
+  // 行内代码：整段不可断开会把前一行的字距拉开，在连字符处断开又会让 `-Wl,--stack` 之类的参数抄错，
+  // 所以只允许在空格处断行：按空格切成若干不可断开的小段，再整体加浅灰底。
+  show raw.where(block: false): it => highlight(
     fill: gray-fill-strong,
-    inset: (x: 2pt),
-    outset: (y: 2pt),
+    extent: 1.2pt,
+    top-edge: 0.82em,
+    bottom-edge: -0.24em,
     radius: 1.5pt,
-    text(size: 8.8pt, it),
+    text(
+      font: font-mono,
+      size: 8.8pt,
+      ligatures: false,
+      features: (calt: 0),
+      it.text.split(" ").map(w => box(w)).join(" "),
+    ),
   )
 
   // 列表与表格
