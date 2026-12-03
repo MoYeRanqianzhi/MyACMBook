@@ -1,4 +1,4 @@
-// 先抄 mint。op 同时决定蝶形和相乘后下标的合并方式。
+// 要先抄 mint。op 选择按位与、或、异或中的哪一种，变换和逆变换都按它计算。
 enum class BitOp { And, Or, Xor };
 void fwt(vector<Mint>& a, BitOp op, bool inv) {
     Mint half = (998244353+1)/2;

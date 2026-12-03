@@ -1,4 +1,4 @@
-// 先抄 ntt。把一个系数拆为若干位，每对位的卷积都能精确还原。
+// 要先抄 ntt。把每个系数按底数拆成若干位，两位之间的卷积结果小于 NTT 模数，能精确得到。
 vector<int> anyProduct(vector<int> a, vector<int> b, int m) {
     if (a.empty() || b.empty()) return {};
     int len = min(sz(a), sz(b)), base = 2;

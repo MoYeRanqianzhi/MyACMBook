@@ -1,4 +1,4 @@
-// 先抄 ntt。cut 会补零；mulLow 只保留低 n 项。
+// 要先抄 ntt。cut 截取或补零到 n 项；mulLow 相乘后只保留低 n 项。
 using Poly = vector<int>;
 Poly cut(const Poly& a, int n) {
     Poly b(a.begin(), a.begin() + min(n, sz(a))); b.resize(n); return b;
@@ -16,7 +16,7 @@ Poly fpsInv(const Poly& a, int n) {
         Poly e = mulLow(cut(a,k), b, k);
         for (int& x : e) if (x) x = NTT_MOD - x;
         e[0] = (e[0] + 2) % NTT_MOD;
-        b = mulLow(b, e, k);  // 残差 1-A*B 平方，正确的低次项数翻倍
+        b = mulLow(b, e, k);  // 误差 1-A*B 变成原来的平方，正确的项数翻倍
     }
     return b;
 }

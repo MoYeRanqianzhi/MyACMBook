@@ -1,4 +1,4 @@
-// 在固定 NTT 质数下求一个平方根。3 是原根，因此也是二次非剩余。
+// 在固定的 NTT 质数下求平方根。3 是原根，所以也是二次非剩余。
 int fieldRoot(int a) {
     if (!a) return 0;
     int p = NTT_MOD, s = countr_zero((unsigned)(p-1)), q = (p-1) >> s;
