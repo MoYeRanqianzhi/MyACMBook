@@ -14,7 +14,7 @@ Grid prefix2(const Grid& a) {
     return s;
 }
 ll rect(const Grid& s, int x, int y, int u, int v) {
-    // 先取同一列带内的两块面积，再去掉上方的部分
+    // 先分别求这几列在前 u 行和前 x 行的和，再把两者相减
     return (s[u][v] - s[u][y]) - (s[x][v] - s[x][y]);
 }
 void addRect(Grid& d, int x, int y, int u, int v, ll k) {
