@@ -20,7 +20,7 @@ typst compile --root . book/main.typ build/book.pdf
 python tests/run.py
 ```
 
-需要 `g++`（C++17）。
+需要 `g++`（支持 C++20，GCC 10 及以上）。
 
 ## 目录结构
 
