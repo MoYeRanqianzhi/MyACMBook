@@ -272,6 +272,8 @@
   set text(font: font-serif, size: size-body, fill: ink, lang: "zh", region: "cn")
   set par(justify: true, leading: 0.85em, spacing: 1.15em, first-line-indent: 0em)
   show math.equation: set text(font: font-math)
+  // 源码里在中文标点后换行时，Typst 会留下一个空格，渲染成「。 下一句」。去掉这类空格。
+  show regex("[。，、；：！？）」』]\s+"): it => it.text.trim()
   // 中文粗体用思源宋体 Heavy；本机思源宋体只有 250 / 500 / 900 三个字重。
   show strong: set text(weight: 900)
 
