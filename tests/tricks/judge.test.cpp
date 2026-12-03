@@ -10,7 +10,7 @@ int main() {
         Judge j(n,secret); ostream wire(&j);
         assert(play(j.reply,wire) && j.done && j.accepted);
     }
-    for(string s:{"? 1 2\n","? 0\n","! 2\n","? 1","$ 1\n"}) {
+    for(string s:{"? 1 2\n","? 0\n","! 2\n","? 1","?\n1\n","$ 1\n"}) {
         Judge j(2,1); ostream wire(&j); wire<<s<<flush;
         assert(j.done && !j.accepted && j.reply.str()=="-1");
     }

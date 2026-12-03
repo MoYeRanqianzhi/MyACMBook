@@ -13,7 +13,8 @@ struct Judge : stringbuf {
         istringstream msg(line);
         char op, extra; int x;
         string ans = "-1";
-        if (!done && !line.empty() && line.back() == '\n' && (msg >> op >> x)
+        if (!done && !line.empty() && line.find('\n') == line.size()-1
+                && (msg >> op >> x)
                 && !(msg >> extra) && 1 <= x && x <= n) {
             if (op == '?' && left > 0) {
                 --left;

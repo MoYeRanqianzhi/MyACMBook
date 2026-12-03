@@ -1,6 +1,13 @@
 using Wide = __int128;
 Wide detI(Pt a, Pt b) { return Wide(a.x) * b.y - Wide(a.y) * b.x; }
 Wide normI(Pt a) { return Wide(a.x) * a.x + Wide(a.y) * a.y; }
+// 浮点排法用 (角度，长度平方) 作排序键；零向量的角度单独设为 -1。
+auto angleKey(Pt p) {
+    if (p == Pt{}) return pair{-1.L, Wide(0)};
+    long double a = atan2l(p.y, p.x);
+    if (a < 0) a += 2 * acosl(-1);
+    return pair{a, normI(p)};
+}
 int side(Pt a, Pt b, Pt p) {
     Wide v = detI(b - a, p - a);
     return (v > 0) - (v < 0);

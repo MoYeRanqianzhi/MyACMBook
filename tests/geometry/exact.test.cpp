@@ -20,6 +20,7 @@ int main() {
         };
         bool less = abs(angle(a)-angle(b)) < 1e-12 ? normI(a)<normI(b) : angle(a)<angle(b);
         assert(polarLess(a,b) == less);
+        assert((angleKey(a) < angleKey(b)) == less);
     }
     ll t=1000000000000;
     assert(side({-t,-t},{t,-t},{0,t}) == 1);
