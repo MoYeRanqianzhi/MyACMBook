@@ -8,7 +8,7 @@
 
 == 语言版本 <sec:cpp-versions>
 
-从 C++11 起，C++ 标准大约每三年修订一次。比赛环境支持哪一版，取决于评测机上的 g++ 版本和题目页面给出的编译选项。
+从 C++11 起，C++ 标准每三年出一版。比赛环境支持哪一版，取决于评测机上的 g++ 版本和题目页面给出的编译选项。
 本书的代码按 *C++20* 编写；下表列出各版本带来的、比赛里真正用得上的特性。
 
 #ftable(
@@ -38,29 +38,29 @@
   header: ([本书写法], [需要], [旧标准下的替换]),
   [`for (int u = q[i]; int v : g[u])`], [C++20], [先写 `int u = q[i];`，再写 `for (int v : g[u])`],
   [`s.contains(x)`], [C++20], [`s.count(x)`，或 `s.find(x) != s.end()`],
-  [`popcount(x)`（`x` 须为无符号）], [C++20], [`__builtin_popcountll(x)`，也能处理较窄的无符号整数],
+  [`popcount(x)`（`x` 须为无符号）], [C++20], [`__builtin_popcountll(x)`；参数是 `unsigned` 时也可以用它],
   [`ranges::sort(v)`], [C++20], [`sort(v.begin(), v.end())`],
-  [`auto operator<=>(const P&) const = default;`], [C++20], [排序时手写 `operator<`；还用到哪些比较，就另写哪些],
+  [`auto operator<=>(const P&) const = default;`], [C++20], [手写 `operator<`，见 @sec:cpp-struct；还要用 `==` 等其他比较时，也要分别手写],
   [`auto [x, y] = p;`], [C++17], [`auto x = p.first; auto y = p.second;`，或用 `tie(x, y) = p;`],
-  [`gcd(a, b)`、`lcm(a, b)`], [C++17], [先把两数的绝对值存入同一类型的 `a`、`b`，用 `__gcd(a, b)`。只要有一个数是 0，最小公倍数就为 0，否则用 `a / __gcd(a, b) * b`（结果须能表示）],
+  [`gcd(a, b)`、`lcm(a, b)`], [C++17], [`__gcd(a, b)`，两个参数要是同一类型的非负数。`lcm` 写成 `a / __gcd(a, b) * b`；`a`、`b` 中有 0 时结果为 0，要单独判断],
   [`if (int t = f(); t > 0)`], [C++17], [把 `int t = f();` 移到 `if` 前],
   [`pair p(1, 2);`], [C++17], [`pair<int, int> p(1, 2);`，写出模板参数],
   [`[&](auto x) { ... }`], [C++14], [把 `auto` 换成具体类型],
   [`1'000'000`、`0b1011`], [C++14], [`1000000`、`11`],
 )
 
-#tip[C++11 之前的标准（C++98）没有 `auto` 类型推导和 lambda。现在几乎所有比赛都至少支持 C++11；
-  如果使用 GNU++98，模板里的 `using ll = long long;` 要改成 `typedef long long ll;`（`long long` 是该模式的扩展）。]
+#tip[C++11 之前的标准（C++98）没有 `auto` 类型推导，也没有 lambda。现在几乎所有比赛都至少支持 C++11；
+  如果真遇到 C++98，模板里的 `using ll = long long;` 要改成 `typedef long long ll;`。`long long` 在 C++98 中只是 g++ 的扩展，照常能用。]
 
 == 一个完整的程序 <sec:cpp-basics>
 
-先看一个能直接提交的完整程序：读入正整数 $n$ 和 $n$ 个整数，输出它们的和与最大值。输入及累加过程中的和都要在 `long long` 范围内。
+先看一个能直接提交的完整程序：读入正整数 $n$ 和 $n$ 个整数，输出它们的和与最大值。这里假设输入的数以及它们的和都在 `long long` 的范围内。
 
 #code-file("/code/cpp/basics.cpp", title: "basics.cpp")
 
 逐段说明：
 
-- 第 1 行包含了比赛里常用的标准库头文件。这是 GNU 标准库提供的写法，不必再逐个写 `<iostream>`、`<vector>`。
+- 第 1 行一次包含了比赛里常用的所有标准库头文件，不必再逐个写 `<iostream>`、`<vector>`。这是 g++ 自带的标准库特有的写法，比赛里通用。
 - 第 2 行让标准库的名字可以直接写，例如 `cin` 而不必写成 `std::cin`。代价是可能与自己起的名字冲突，见 @sec:cpp-names。
 - 第 4 行给 `long long` 起了短名字 `ll`。`long long` 能存约 $9 times 10^18$ 以内的整数，和、积可能超过
   $2 times 10^9$ 时都要用它。
@@ -91,7 +91,7 @@ if (a > b) {
     cout << "b\n";
 }
 
-for (int i = 0; i < 10; i++) {   // 到 i == 8 时提前退出
+for (int i = 0; i < 10; i++) {   // 本来取 0 到 9，到 8 时提前退出
     if (i == 3) continue;        // 跳过本轮剩余部分
     if (i == 8) break;           // 结束整个循环
 }
@@ -102,7 +102,7 @@ while (a > 0) a--;               // 只有一条语句时可以省略大括号
 === 函数
 
 ```cpp
-// e 非负，乘积不能超过 ll 的范围
+// 返回类型 函数名(参数列表)。要求 e 非负，结果不超出 ll
 ll power(ll base, int e) {
     ll r = 1;
     while (e--) r *= base;
@@ -125,10 +125,10 @@ vector<int> v(n, 0);      // n 个 0
 vector<vector<int>> g(n); // n 个空的 vector，常用来存图
 vector<vector<ll>> dp(n + 1, vector<ll>(m + 1, 0)); // (n+1) 行 (m+1) 列的二维数组
 v.push_back(7);           // 末尾加一个元素
-size_t len = v.size();    // 元素个数
+int len = v.size();       // 元素个数
 ```
 
-#warn[函数里未初始化的普通局部整数数组不会自动清零，而且通常放在栈上，开到几十万个元素就可能让程序崩溃。大数组开成全局，
+#warn[在函数里定义的普通数组不会自动清零，而且放在栈上，开到几十万个元素就可能让程序崩溃。大数组开成全局的，
   或者用 `vector`。]
 
 === 结构体
@@ -173,7 +173,8 @@ ll x = 1e18;               // 可以：1e18 是 double，恰好能精确表示�
 ll y = 1e18 + 1;           // 错：double 的精度不够，结果不是 1e18 + 1
 ```
 
-- 无后缀的十进制整数字面量会依次尝试 `int`、`long`、`long long`，选第一个能容纳它的类型。要明确指定类型时可加后缀：`LL` 表示 `long long`，`ULL` 表示 `unsigned long long`。
+- 不带后缀的整数常数，能放进 `int` 就是 `int`，放不下才依次变成 `long`、`long long`。所以 `1 << 40`、`100000 * 100000` 都按 `int` 计算而溢出，
+  要写成 `1LL << 40`、`100000LL * 100000`。后缀 `LL` 表示 `long long`，`ULL` 表示 `unsigned long long`。
 - `1e9` 这种写法是 `double`，赋给整数时会转换；绝对值不超过 $2^53$（约 $9 times 10^15$）的整数都能用 `double` 精确表示。
 - 有符号整数溢出是*未定义行为*：结果不可预测，编译器优化后甚至可能把判断溢出的语句直接删掉。
 
@@ -193,8 +194,8 @@ ll y = 1e18 + 1;           // 错：double 的精度不够，结果不是 1e18 +
   [`1 << n - 1`], [`-` 优先级更高，等于 `1 << (n - 1)`], [按意图加括号],
   [`x ^ 2`], [按位异或，不是平方], [`x * x`],
   [`-7 / 2`], [结果是 `-3`，整数除法向 0 取整], [向下取整见下文],
-  [`-7 % 3`], [结果是 `-1`，余数与被除数同号], [正模数 `m`：先算 `r = x % m`，若 `r < 0` 再加 `m`],
-  [`a = a++ + ++a`], [`+` 两侧对 `a` 的修改没有先后保证，行为未定义], [拆成多条语句],
+  [`-7 % 3`], [结果是 `-1`，余数与被除数同号], [`r = x % m; if (r < 0) r += m;`],
+  [`a = a++ + ++a`], [两处修改 `a` 的先后顺序没有规定，结果未定义], [拆成多条语句],
   [`if (a = 0)`], [把 0 赋给 `a`，条件永远为假], [`if (a == 0)`],
   [`x / 2 * 2.0`], [先做整数除法再乘，结果已丢失小数], [`x / 2.0 * 2`],
 )
@@ -206,13 +207,14 @@ ll floorDiv(ll a, ll b) { return a / b - ((a % b != 0) && (a < 0)); }
 ll ceilDiv(ll a, ll b) { return a / b + ((a % b != 0) && (a > 0)); }
 ```
 
-按位与、异或、或的优先级比比较运算低，移位则比比较运算高。只要表达式里同时有 `&`、`|`、`^` 和其他运算符，就把位运算部分括起来。
+`&`、`^`、`|` 的优先级比 `==`、`<` 等比较运算还低（移位 `<<`、`>>` 则比比较运算高），例如 `x & 1 == 0` 实际是 `x & (1 == 0)`。
+只要表达式里同时有 `&`、`|`、`^` 和其他运算符，就把位运算部分括起来。
 
 == 浮点数 <sec:cpp-float>
 
 - 用 `double`，不要用 `float`（只有约 7 位有效数字）。需要更高精度时用 `long double`。
-- 比较可能有舍入误差的计算结果时，不宜直接用 `==`，要允许一点误差：`fabs(a - b) < eps`，`eps` 通常取 $10^(-9)$ 到 $10^(-6)$，
-  按数据的量级选。若只关心 $a$ 是否明显小于 $b$，可用 `a < b - eps`，不能把它当作排序的比较函数。
+- 计算出的浮点数带有舍入误差，不能直接用 `==` 比较，要允许一点误差：`fabs(a - b) < eps`，`eps` 通常取 $10^(-9)$ 到 $10^(-6)$，
+  按数据的量级选。判断 $a$ 是否小于 $b$ 写成 `a < b - eps`；但这种带 `eps` 的比较不能用作 `sort` 的比较函数。
 - 圆周率用 `acos(-1.0)`，或 C++20 的 `numbers::pi`。
 
 输出固定位数的小数：
@@ -235,7 +237,7 @@ ll p = llround(pow(3, 20));          // 四舍五入后再转整数，不要直�
 #warn[`pow` 只用于浮点计算。整数幂用循环或快速幂，`(int)pow(10, 2)` 在某些环境下会得到 `99`。]
 
 `round`、`floor`、`ceil` 返回的仍是浮点数；要得到整数用 `llround(x)`，或 `(ll)floor(x)`。
-若保留 6 位小数时不想输出 `-0.000000`，就在 `fabs(x) < 0.5e-6` 时先把 `x` 设为 0。
+保留 6 位小数输出时，如果结果是很小的负数，会输出 `-0.000000`；可以在 `fabs(x) < 0.5e-6` 时先把 `x` 设为 0 再输出。
 
 == 字符与字符串 <sec:cpp-string>
 
@@ -269,7 +271,7 @@ for (char& ch : s) ch = char(toupper((unsigned char)ch));
 
 ```cpp
 char s[100005];
-scanf("%100003s", s + 1);             // 从下标 1 开始存，方便写 1-indexed 的算法
+scanf("%100003s", s + 1);      // 从下标 1 开始存；最多读 100003 个字符，防止越界
 int n = strlen(s + 1);          // 先存下长度，不要写进循环条件里
 ```
 
@@ -291,7 +293,7 @@ while (cin >> n >> m && (n || m)) { /* 处理一组 */ }
 string line;
 getline(cin, line);
 
-// 4. 先读数字再读下一整行：丢弃数字所在行的余下内容
+// 4. 先读数字，再读下一整行：先丢掉数字所在行剩下的内容
 cin >> n;
 cin.ignore(numeric_limits<streamsize>::max(), '\n');
 getline(cin, line);
@@ -307,7 +309,8 @@ vector<string> grid(n);
 for (auto& row : grid) cin >> row;   // grid[i][j] 是第 i 行第 j 列
 ```
 
-#warn[`cin >> n` 之后直接 `getline`，读到的是数字所在行的剩余部分，可能为空。`cin >> ws` 会跳过空行和下一行开头的空格；要保留这些内容，就用上面的 `ignore`。]
+#warn[`cin >> n` 之后直接 `getline`，读到的是数字所在行剩下的部分，通常是空串。上面的 `ignore` 丢掉这一行剩下的内容；
+  也可以写 `cin >> ws`，但它会连空行和下一行开头的空格一起跳过。]
 
 输出的几种常见写法：
 
@@ -331,11 +334,11 @@ cout << x << '\n' << flush;     // 与上一行等价
   [`int a[5000][5000]`], [约 100 MB],
   [`vector<int>` 中每个元素], [4 字节，另有少量固定开销],
   [`vector<vector<int>>` 中每个内层 `vector`], [额外约 24 字节],
-  [`map<int, int>` / `set<int>` 的一个树结点（64 位 GNU 标准库）], [约 40 字节],
+  [`map<int, int>` / `set<int>` 每个元素], [约 40 字节（64 位 g++）],
 )
 
-- 未显式初始化的*全局整数数组*在程序启动时清零，不占用函数的栈空间，但仍要计入题目内存限制。
-- 普通的局部数组通常放在栈上。栈的大小因环境而异，本地 MinGW 编译出的程序默认只有 2 MiB；很深的递归也消耗栈空间。
+- *全局数组*在程序启动时自动清零，不占栈空间，大小只受题目内存限制。
+- *局部变量*放在栈上。栈的大小因环境而异，本地 MinGW 编译出的程序默认只有 2 MiB；很深的递归也消耗栈空间。
   加大本地栈的方法见 @sec:contest-start。
 - *多组数据*时，每组开始前要把用到的部分清空。不要每组都 `memset` 整个大数组：组数多时会超时。
   只清前 $n$ 个，或者用 `vector` 的 `assign(n, 0)`。
@@ -348,7 +351,7 @@ fill(a, a + n, 5);              // 前 n 个设为 5，任意值都可以
 v.assign(n, 0);                 // vector 重置为 n 个 0
 ```
 
-#warn[`memset` 把参数转为一个无符号字节，再把这个字节写到每个位置。`memset(a, 1, sizeof a)`
+#warn[`memset` 按字节填充：把参数截成一个字节，再写到每个字节上，所以只能填 `0`、`-1`、`0x3f` 这类每个字节都相同的值。`memset(a, 1, sizeof a)`
   得到的是 `0x01010101`，不是 1。]
 
 == 引用、递归与 lambda <sec:cpp-functions>
@@ -361,7 +364,7 @@ for (const auto& s : words) cout << s;     // 只读，避免拷贝字符串
 auto& row = grid[i];                       // row 就是 grid[i] 本身，改 row 即改 grid[i]
 ```
 
-*lambda* 可以在函数里就地定义一个没有名字的可调用对象，常用来写比较规则或者短小的辅助函数：
+*lambda* 是在函数里就地定义的、没有名字的函数，常用来写比较规则或者短小的辅助函数：
 
 ```cpp
 // [&] 表示按引用使用外面的变量
@@ -387,7 +390,7 @@ function<void(int, int)> dfs2 = [&](int u, int fa) {
 dfs2(0, -1);
 ```
 
-#tip[第一种写法若在返回类型尚未确定时调用自身，就无法推导返回类型。显式写出 `-> void` 可避免这个问题。
+#tip[写法一要写明返回类型（上面的 `-> void`）：函数体里先调用了自己，编译器这时还推导不出返回类型，会报错。
   递归层数可能达到 $10^5$ 以上时（例如一条链的树），考虑改成用栈或 BFS 序的迭代写法。]
 
 == 结构体与比较 <sec:cpp-struct>
@@ -418,7 +421,8 @@ struct P {
 ```
 
 #pagebreak(weak: true)
-*比较函数必须是「严格小于」。* 对相等的元素必须返回 `false`。写成 `<=` 就不满足严格弱序，`sort` 可能越界，`set` 也不能保证去重。小于关系要能传递，由「双方都不小于对方」定义的等价关系也要能传递。
+*比较函数必须是「严格小于」。* 对相等的元素必须返回 `false`。写成 `<=` 时，`sort` 可能越界崩溃，`set` 也可能存进重复元素。
+此外，小于关系要能传递；「两者互相都不小于对方」视为相等，这个相等关系也要能传递。
 
 ```cpp
 sort(v.begin(), v.end(), [](const Node& a, const Node& b) {
@@ -461,11 +465,12 @@ ranges::sort(v);                            // 等价于 sort(v.begin(), v.end()
 const int N = 200005;     // 推荐
 ```
 
-*不要写 `#define int long long`。* 标准不允许用关键字作宏名。即使 g++ 接受它，两个 `int` 字面量相乘仍会按 `int` 计算。哪里需要更宽的类型，就在哪里写 `ll` 或 `1LL`。
+*`#define int long long`* 是一种常见的偷懒写法，想把所有 `int` 都换成 `long long`。本书不用它：标准不允许把关键字定义成宏（g++ 只是没有报错）；
+它也不能消除所有溢出，例如 `100000 * 100000` 中的两个常数仍是 `int`。哪里需要更宽的类型，就在哪里写 `ll` 或 `1LL`。
 
-*命名冲突。* `using namespace std;` 之后，使用与标准库名字同名的全局变量，可能会报
-`reference to 'xxx' is ambiguous`。如果已有同名的全局函数，变量声明本身就会报错，例如 Linux 上的
-`'int y1 [10]' redeclared as different kind of entity`。下表按 `-std=c++20` 测试，不要用这些名字作全局变量名：
+*命名冲突。* `using namespace std;` 之后，如果全局变量和标准库里的名字相同，使用它时会报
+`reference to 'xxx' is ambiguous`。如果和 C 数学库里的全局函数同名，定义变量时就会报错，例如 Linux 上的
+`'int y1 [10]' redeclared as different kind of entity`。下面这些名字用 `-std=c++20` 实测会冲突，不要用作全局变量名：
 
 #ftable(
   columns: (auto, 1fr),
@@ -510,7 +515,7 @@ g++ 的报错格式是「文件:行:列: error: 说明」。*只看第一条 err
   [`undefined reference to 'f(int)'`], [链接错误：函数只声明了没写函数体，或名字、参数类型对不上],
 )
 
-下面这些是 g++ 默认会放行的*警告*，大多意味着真错误，一定要看：
+下面这些是*警告*：程序能编译通过，但大多意味着代码有错，一定要看：
 
 #ftable(
   columns: (1.25fr, 1fr),
@@ -519,7 +524,7 @@ g++ 的报错格式是「文件:行:列: error: 说明」。*只看第一条 err
   [`format '%d' expects argument of type 'int', but argument 2 has type 'long long int'`],
   [`printf` / `scanf` 的格式符与变量类型不符],
   [`suggest parentheses around assignment used as truth value`], [`if (a = 2)`，多半是想写 `==`],
-  [`narrowing conversion of 'x' from 'long long int' to 'int'`], [列表初始化不允许这种窄化转换；`-pedantic-errors` 下会报错],
+  [`narrowing conversion of 'x' from 'long long int' to 'int'`], [在 `{}` 初始化中把大类型放进小类型，可能截断；加 `-pedantic-errors` 时是错误],
   [`comparison of integer expressions of different signedness`], [`int` 和 `size()` 比较，注意 `size() - 1` 的问题],
   [`unused variable 'a'`], [定义了没用，可能是用错了变量],
 )
@@ -563,7 +568,7 @@ cout<<s<<" "<<m;}
 ```
 
 ```cpp
-// 改写后：用有意义的变量名，能处理全负数和超过 int 范围的和
+// 改写后：变量有名字，全是负数时最大值也正确，和用 long long 避免溢出
 int main() {
     int n;
     cin >> n;

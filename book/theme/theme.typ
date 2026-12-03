@@ -301,6 +301,9 @@
   show math.equation: set text(font: font-math)
   // 源码里在中文标点后换行时，Typst 会留下一个空格，渲染成「。 下一句」。去掉这类空格。
   show regex("[。，、；：！？）」』]\s+"): it => it.text.trim()
+  // 「C++11」「g++」之类的名字不能从 + 号处断行，否则读成「C+」和「+11」。
+  // 末尾的 word joiner 让紧跟的「；」「：」不会因为盒子而落到下一行行首。
+  show regex("[A-Za-z]\+\+[0-9a-z]*"): it => { box(it); sym.wj }
   show: remove-cjk-break-space
   // 中文粗体用思源宋体 Heavy；本机思源宋体只有 250 / 500 / 900 三个字重。
   show strong: set text(weight: 900)
