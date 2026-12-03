@@ -341,24 +341,21 @@
   body
 }
 
-// 封面：居中、留白、细线，不用彩色。
-#let cover(title: "", subtitle: "", latin: "", note: "") = page(
+// 封面：居中、留白、细线，不用彩色。title 为西文书名，name 为其下的中文书名，subtitle 为细线下的一行说明。
+#let cover(title: "", name: "", subtitle: "") = page(
   header: none,
   footer: none,
   background: none,
   margin: (x: 25mm, y: 30mm),
   align(center, {
     v(1fr)
-    text(font: font-serif, size: 10pt, tracking: 0.3em, fill: gray-text, upper(latin))
-    v(7mm)
-    line(length: 60%, stroke: 0.5pt + ink)
-    v(10mm)
-    text(font: font-display, size: 38pt, tracking: 0.12em, title)
-    v(8mm)
-    text(font: font-kai, size: 13pt, fill: gray-text, subtitle)
-    v(10mm)
-    line(length: 60%, stroke: 0.5pt + ink)
+    text(font: font-serif, size: 44pt, tracking: 0.02em, title)
+    v(5mm)
+    text(font: font-display, size: 20pt, tracking: 0.2em, name)
+    v(12mm)
+    line(length: 45%, stroke: 0.5pt + ink)
+    v(6mm)
+    text(font: font-kai, size: 12pt, fill: gray-text, subtitle)
     v(2fr)
-    text(font: font-kai, size: 10pt, fill: gray-text, note)
   }),
 )

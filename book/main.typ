@@ -1,12 +1,11 @@
 #import "theme/theme.typ": *
 
-#show: book.with(title: "算法竞赛赛场手册")
+#show: book.with(title: "MyACMBook")
 
 #cover(
-  title: "算法竞赛赛场手册",
-  latin: "A Field Manual for ICPC and CCPC",
-  subtitle: "现场速查：模板、函数手册、算法与技巧",
-  note: "本书为比赛现场的唯一资料而设计，书中所有代码均可直接抄写编译。",
+  title: "MyACMBook",
+  name: "墨叶比赛用书",
+  subtitle: "ICPC / CCPC 现场速查：模板、函数手册、算法与技巧",
 )
 
 #outline(title: "目录", depth: 2)

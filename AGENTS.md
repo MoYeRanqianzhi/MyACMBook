@@ -1,4 +1,4 @@
-- Project name: 算法竞赛赛场手册（MyACMBook）
+- Project name: MyACMBook（墨叶比赛用书）
 - Core purpose: 用 Typst 编写一本供 ICPC / CCPC 现场翻阅的打印版手册，书中代码全部来自 `code/` 并经 `tests/` 验证；内容约定见 `docs/写作规范.md`。
 
 # doing_tasks
