@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -e
-g++ -std=c++17 -O2 -Wall sol.cpp -o stress-sol
-g++ -std=c++17 -O2 -Wall brute.cpp -o stress-brute
-g++ -std=c++17 -O2 -Wall gen.cpp -o stress-gen
+g++ -std=c++20 -O2 -Wall sol.cpp -o stress-sol
+g++ -std=c++20 -O2 -Wall brute.cpp -o stress-brute
+g++ -std=c++20 -O2 -Wall gen.cpp -o stress-gen
 
 for ((i = 1; i <= 100; i++)); do
     ./stress-gen "$i" > stress.in || { echo "Generator failed at $i"; exit 2; }

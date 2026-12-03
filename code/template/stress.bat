@@ -1,7 +1,7 @@
 @echo off
-g++ -std=c++17 -O2 -Wall sol.cpp -o stress-sol.exe || exit /b 2
-g++ -std=c++17 -O2 -Wall brute.cpp -o stress-brute.exe || exit /b 2
-g++ -std=c++17 -O2 -Wall gen.cpp -o stress-gen.exe || exit /b 2
+g++ -std=c++20 -O2 -Wall sol.cpp -o stress-sol.exe || exit /b 2
+g++ -std=c++20 -O2 -Wall brute.cpp -o stress-brute.exe || exit /b 2
+g++ -std=c++20 -O2 -Wall gen.cpp -o stress-gen.exe || exit /b 2
 
 for /l %%i in (1,1,100) do (
     stress-gen.exe %%i > stress.in || (echo Generator failed at %%i & goto :failed)

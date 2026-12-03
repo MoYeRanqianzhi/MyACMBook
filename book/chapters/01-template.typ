@@ -13,7 +13,7 @@ Linux 的 Bash：
 mkdir contest
 cd contest
 # 保存 main.cpp 和 in.txt 后执行：
-g++ -std=c++17 -O2 -Wall main.cpp -o a
+g++ -std=c++20 -O2 -Wall main.cpp -o a
 ./a
 ./a < in.txt
 ```
@@ -22,7 +22,7 @@ Windows 的 cmd：
 ```bat
 mkdir contest
 cd contest
-g++ -std=c++17 -O2 -Wall main.cpp -o a.exe
+g++ -std=c++20 -O2 -Wall main.cpp -o a.exe
 a.exe
 a.exe < in.txt
 ```
@@ -41,7 +41,10 @@ a.exe < in.txt
 
 #ftable(columns: (1.8fr, 1.15fr, 1.65fr), header: ([选项], [作用], [何时使用]),
   [`-o a` 或 `-o a.exe`], [指定输出文件名], [每次明写，避免误跑旧文件。],
-  [`-std=c++17` / `-std=c++20`], [选择 C++ 标准], [本书用 C++17；只有评测明确支持时才选 C++20。],
+  [`-std=c++11` / `-std=c++14` / `-std=c++17` / `-std=c++20` / `-std=c++23`],
+  [选择 C++ 标准模式], [本书用 C++20，按评测支持的版本选择。],
+  [`-std=gnu++11` / `-std=gnu++14` / `-std=gnu++17` / `-std=gnu++20` / `-std=gnu++23`],
+  [选择带 GNU 扩展的模式], [需要 GNU 扩展语法时用；标准年份不变。],
   [`-O2`], [开启常用优化], [交题前用它测时间。],
   [`-Wall`], [开启一批常见警告], [平时开启；名称不代表开启全部警告。],
   [`-Wextra`], [开启更多警告], [日常与 `-Wall` 同用。],
@@ -55,16 +58,30 @@ a.exe < in.txt
   [`-fsyntax-only`], [只检查语法和类型，不生成程序], [快速查编译错误，不检查链接是否成功。],
 )
 
+`gnu++` 在同一版本的 C++ 标准上启用 GNU 扩展；评测的「GNU G++20」或「gnu++20」对本书而言与
+`-std=c++20` 同属 C++20。省略 `-std` 时用编译器的默认模式：实测 MinGW g++ 14.1.0 默认是
+`gnu++17`（`__cplusplus` 为 `201703L`），别假定别的版本相同。
+老编译器需要改哪些写法，可查 C++ 语法速查一章。
+
+#ftable(columns: (1fr, 1fr, 1fr), header: ([标准模式], [GNU 模式], [`__cplusplus`]),
+  [`c++11`], [`gnu++11`], [`201103L`],
+  [`c++14`], [`gnu++14`], [`201402L`],
+  [`c++17`], [`gnu++17`], [`201703L`],
+  [`c++20`], [`gnu++20`], [`202002L`],
+  [`c++23`], [`gnu++23`], [`202302L`],
+)
+上表是 MinGW g++ 14.1.0 对两组模式的实测值；尚未完整实现新标准的编译器可能打印不同的值。
+
 平时编译，Linux 与 Windows 分别用下面第一行、第二行。Windows 的命令在 cmd 和 PowerShell 中相同。
 ```sh
-g++ -std=c++17 -O2 -Wall -Wextra main.cpp -o a
-g++ -std=c++17 -O2 -Wall -Wextra main.cpp -o a.exe
+g++ -std=c++20 -O2 -Wall -Wextra main.cpp -o a
+g++ -std=c++20 -O2 -Wall -Wextra main.cpp -o a.exe
 ```
 
 排查崩溃时先用小输入复现。Linux 可用第一行；Windows 用第二行检查标准库容器，不代表能查出普通数组的越界。
 ```sh
-g++ -std=c++17 -O0 -g -DLOCAL -fsanitize=address,undefined main.cpp -o a
-g++ -std=c++17 -O0 -g -DLOCAL -D_GLIBCXX_DEBUG main.cpp -o a.exe
+g++ -std=c++20 -O0 -g -DLOCAL -fsanitize=address,undefined main.cpp -o a
+g++ -std=c++20 -O0 -g -DLOCAL -D_GLIBCXX_DEBUG main.cpp -o a.exe
 ```
 
 === 运行与重定向
