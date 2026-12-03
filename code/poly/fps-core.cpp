@@ -1,10 +1,12 @@
 // 先抄 ntt。cut 会补零；mulLow 只保留低 n 项。
 using Poly = vector<int>;
-Poly cut(Poly a, int n) { a.resize(n); return a; }
+Poly cut(const Poly& a, int n) {
+    Poly b(a.begin(), a.begin() + min(n, sz(a))); b.resize(n); return b;
+}
 Poly mulLow(Poly a, Poly b, int n) {
     if (sz(a) > n) a.resize(n);
     if (sz(b) > n) b.resize(n);
-    return cut(multiply(move(a), move(b)), n);
+    auto c = multiply(move(a), move(b)); c.resize(n); return c;
 }
 Poly fpsInv(const Poly& a, int n) {
     if (!n) return {};
@@ -14,7 +16,7 @@ Poly fpsInv(const Poly& a, int n) {
         Poly e = mulLow(cut(a,k), b, k);
         for (int& x : e) if (x) x = NTT_MOD - x;
         e[0] = (e[0] + 2) % NTT_MOD;
-        b = mulLow(b, e, k);  // 新误差为旧误差的平方
+        b = mulLow(b, e, k);  // 残差 1-A*B 平方，正确的低次项数翻倍
     }
     return b;
 }

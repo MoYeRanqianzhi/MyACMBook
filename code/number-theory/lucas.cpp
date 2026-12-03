@@ -1,4 +1,4 @@
-// 先抄 qpow、exgcd 和 trialFactor。p 为质数；按一位的大小打表。
+// 先抄 qpow、exgcd 和 trialFactor。质数模 p 时只打 0..p-1 的阶乘表。
 ll lucas(ll n, ll k, int p) {
     if (k > n) return 0;
     vector<ll> f(p, 1);

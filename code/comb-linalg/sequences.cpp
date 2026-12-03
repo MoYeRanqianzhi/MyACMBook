@@ -16,7 +16,7 @@ struct Counts {
                 cat[i] = (cat[i] + cat[k-1] * cat[i-k]) % m;
             }
             if (i >= 2) der[i] = (i-1) * ((der[i-1]+der[i-2]) % m) % m;
-            // 每种部件可以反复取；正序更新才会算到多个 i。
+            // 从小到大更新，同一种大小的部件就能反复取。
             for (int j = i; j <= n; j++) part[j] = (part[j] + part[j-i]) % m;
         }
     }

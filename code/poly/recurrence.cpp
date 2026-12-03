@@ -1,4 +1,4 @@
-// 先抄 mint。c[j-1] 乘前 j 项，不含当前项。
+// 先抄 mint。计算下标 i 的项时，c[j-1] 乘 s[i-j]。
 vector<Mint> bm(const vector<Mint>& s) {
     vector<Mint> c{1}, last{1}; int k = 0, gap = 1; Mint old = 1;
     for (int i = 0; i < sz(s); i++) {
@@ -21,7 +21,7 @@ Mint linearTerm(const vector<Mint>& s, const vector<Mint>& c, ll n) {
     auto combine = [&](const vector<Mint>& a, const vector<Mint>& b) {
         vector<Mint> t(2*k-1);
         for (int i = 0; i < k; i++) for (int j = 0; j < k; j++) t[i+j] += a[i]*b[j];
-        // x^k 等于 c[0]*x^(k-1) + ... + c[k-1]，从高次往下消。
+        // 对特征多项式取余，用较低次幂从高到低替换 x^k 及其倍数。
         for (int i = 2*k-2; i >= k; i--)
             for (int j = 1; j <= k; j++) t[i-j] += t[i]*c[j-1];
         t.resize(k); return t;

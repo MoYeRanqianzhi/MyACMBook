@@ -41,29 +41,20 @@ void ntt(vector<int>& a, bool invert) {
         for (int& x : a) x = int(x * inv % NTT_MOD);
     }
 }
-vector<int> multiply(vector<int> a, vector<int> b) {
-    if (a.empty() || b.empty()) return {};
-    int need = a.size() + b.size() - 1, n = 1;
-    while (n < need) n <<= 1;
-    a.resize(n), b.resize(n);
-    ntt(a, false), ntt(b, false);
-    for (int i = 0; i < n; i++) a[i] = int(1LL * a[i] * b[i] % NTT_MOD);
-    ntt(a, true);
-    a.resize(need);
-    return a;
-}
-
 int main() {
     int n; cin >> n; vector<int> a(n), b(n), score(n);
     for (int& x : a) cin >> x;
     for (int& x : b) cin >> x;
+    int len = bit_ceil((unsigned)(3*n-1));  // 两段 A 与反转的 B 相乘要留足空间
     for (int bit = 1; bit <= 16; bit *= 2) {
-        vector<int> x(2*n), y(n);
+        vector<int> x(len), y(len);
         for (int i = 0; i < n; i++) {
             x[i] = x[i+n] = !(a[i]&bit); y[n-1-i] = !(b[i]&bit);
         }
-        auto c = multiply(x,y);
-        for (int s = 0; s < n; s++) score[s] += bit*(n-c[n-1+s]);
+        ntt(x,false); ntt(y,false);
+        for (int i = 0; i < len; i++) x[i] = (ll)x[i]*y[i] % NTT_MOD;
+        ntt(x,true);
+        for (int s = 0; s < n; s++) score[s] += bit*(n-x[n-1+s]);
     }
     cout << *max_element(all(score)) << '\n';
     return 0;

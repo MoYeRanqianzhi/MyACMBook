@@ -3,7 +3,7 @@ vector<bool> eratosthenes(int n) {
     prime[0] = false;
     if (n) prime[1] = false;
     for (int p = 2; p <= n / p; p++) if (prime[p])
-        // 小于 p*p 的合数倍数已有更小的质因子。
+        // p 的倍数中，比 p*p 小的合数已有更小的质因子。
         for (ll j = (ll)p * p; j <= n; j += p) prime[j] = false;
     return prime;
 }

@@ -1,4 +1,4 @@
-// 先抄 mint。只做加行，不把主元行归一化，主元之积就是三角阵行列式。
+// 先抄 mint。换行时变号；用加行消元，保留主元来计算三角阵行列式。
 Mint det(vector<vector<Mint>> a) {
     Mint ans = 1;
     for (int j = 0; j < sz(a); j++) {

@@ -1,10 +1,10 @@
-// 先抄 trialFactor 和 qpow。a 必须与 m 互质。
+// 先抄 trialFactor 和 qpow。
 ll eulerPhi(int m) {
     ll v = m;
     for (auto [p, e] : trialFactor(m)) v = v / p * (p - 1);
     return v;
 }
-ll order(ll a, int m) {
+ll order(ll a, int m) {  // a 与 m 互质，正次幂才可能回到 1
     ll k = eulerPhi(m);
     for (auto [p, e] : trialFactor(k))
         while (k % p == 0 && qpow(a, k / p, m) == 1) k /= p;
