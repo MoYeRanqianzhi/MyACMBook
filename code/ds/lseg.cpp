@@ -3,7 +3,7 @@ struct Tag {
     void apply(const Tag& t) { add += t.add; }  // 在已有标记上再叠加 t
 };
 struct Info {
-    ll sum = 0, len = 0;  // 默认值必须是合并的单位元（求最大值时 mx 取 -LINF）
+    ll sum = 0, len = 0;  // 默认值必须是合并的单位元，长度为 0
     void apply(const Tag& t) { sum += t.add * len; }
 };
 Info operator+(const Info& a, const Info& b) { return {a.sum + b.sum, a.len + b.len}; }

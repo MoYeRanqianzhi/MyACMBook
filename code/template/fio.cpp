@@ -10,7 +10,7 @@ struct FastIn {
         }
         return buf[idx++];
     }
-    int skip() {  // 跳过空白，返回第一个非空白字符
+    int skip() {  // 跳过空白，返回首个非空白字符；输入结束返回 -1
         int c = gc();
         while (c != -1 && isspace(c)) c = gc();
         return c;
