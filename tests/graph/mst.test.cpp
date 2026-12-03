@@ -1,6 +1,6 @@
 #include "../prelude.h"
 #include "../../code/ds/dsu.cpp"
-#include "../../code/ds-adv/mst.cpp"
+#include "../../code/graph/mst.cpp"
 
 int main() {
     mt19937 rng(94723);

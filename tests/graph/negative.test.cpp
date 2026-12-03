@@ -1,5 +1,5 @@
 #include "../prelude.h"
-#include "../../code/ds-adv/negative.cpp"
+#include "../../code/graph/negative.cpp"
 
 int main() {
     mt19937 rng(94723);

@@ -1,5 +1,5 @@
 #include "../prelude.h"
-#include "../../code/ds-adv/euler.cpp"
+#include "../../code/graph/euler.cpp"
 
 int main() {
     mt19937 rng(94723);

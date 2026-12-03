@@ -1,5 +1,5 @@
 #include "../prelude.h"
-#include "../../code/ds-adv/cycle.cpp"
+#include "../../code/graph/cycle.cpp"
 
 int main() {
     mt19937 rng(94723);

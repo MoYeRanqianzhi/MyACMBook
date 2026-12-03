@@ -1,5 +1,5 @@
 #define main exampleMain
-#include "../../code/ds-adv/ex-blocked.cpp"
+#include "../../code/graph/ex-blocked.cpp"
 #undef main
 
 int main() {

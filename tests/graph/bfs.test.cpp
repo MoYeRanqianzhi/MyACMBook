@@ -1,5 +1,5 @@
 #include "../prelude.h"
-#include "../../code/ds-adv/bfs.cpp"
+#include "../../code/graph/bfs.cpp"
 
 int main() {
     mt19937 rng(94723);
