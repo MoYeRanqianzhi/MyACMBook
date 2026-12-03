@@ -8,6 +8,11 @@
 //
 // 编译：在仓库根目录执行 `typst compile --root . book/main.typ`。
 
+// 源码里两个汉字之间换行时，Typst 0.13 会在两字之间留下一个空格（Typst 的已知问题）。
+// cjk-unbreak（MIT 许可，Typst Universe 包，首次编译时自动下载）去掉这类空格，
+// 汉字与西文之间的空格和代码块里的内容都保持不变。
+#import "@preview/cjk-unbreak:0.2.3": remove-cjk-break-space
+
 // ---------- 字体与颜色 ----------
 
 // 字体列表按顺序回退：西文字形先取 Libertinus，中文字形再落到后面的中文字体。
@@ -296,6 +301,7 @@
   show math.equation: set text(font: font-math)
   // 源码里在中文标点后换行时，Typst 会留下一个空格，渲染成「。 下一句」。去掉这类空格。
   show regex("[。，、；：！？）」』]\s+"): it => it.text.trim()
+  show: remove-cjk-break-space
   // 中文粗体用思源宋体 Heavy；本机思源宋体只有 250 / 500 / 900 三个字重。
   show strong: set text(weight: 900)
 
@@ -350,6 +356,8 @@
 
   // 代码：块级代码统一走 code-block；行内代码浅灰底。
   set raw(theme: "print-light.tmTheme", tab-size: 4)
+  // Typst 0.13 内置语法缺 PowerShell，补上这一种（加入默认语法集，不替换其他语言）。
+  set raw(syntaxes: "PowerShell.sublime-syntax")
   // 关闭连字：`<=`、`==`、`!=` 等必须按原样显示，抄写时不能有歧义。
   show raw: set text(font: font-mono, size: size-code, ligatures: false, features: (calt: 0))
   show raw.where(block: true): it => code-block(it)
