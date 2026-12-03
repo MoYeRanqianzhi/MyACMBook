@@ -160,6 +160,10 @@ def main():
     sources = {p for p in (ROOT / "code").rglob("*") if p.is_file()}
     tests = sorted((ROOT / "tests").rglob("*.test.cpp"))
     BUILD.mkdir(parents=True, exist_ok=True)
+    # Each replacement test pastes its Info and Tag immediately before the unmodified tree.
+    lazy = read(ROOT / "code/ds/lseg.cpp")
+    body = lazy[lazy.index("struct LazySeg {"):]
+    (BUILD / "lazy-seg-body.h").write_text(body, encoding="utf-8")
     issues, untested, wide_lines = check_sources(sources, tests)
     failures = 0
     for name, errors in issues.items():
