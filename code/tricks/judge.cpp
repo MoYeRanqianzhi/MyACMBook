@@ -7,7 +7,7 @@ struct Judge : stringbuf {
     istringstream reply;
     Judge(int n, int s) : n(n), secret(s), left(bit_width(unsigned(n-1))),
                           reply(to_string(n)) {}
-    int sync() override {  // 只有选手刷新输出，裁判才收到这一行。
+    int sync() override {  // 选手每次刷新输出都会调用 sync，裁判在这里解析这一行。
         string line = str();
         str("");
         istringstream msg(line);

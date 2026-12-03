@@ -7,7 +7,7 @@ bool play(istream& in, ostream& out) {
     int lo = 1, hi = n;
     while (lo < hi) {
         int m = lo + (hi-lo)/2;
-        out << "? " << m << endl;  // 换行后立即刷新，对方才能收到询问。
+        out << "? " << m << endl;  // endl 换行后立即刷新，裁判这时才能收到询问。
         int r;
         if (!(in >> r) || (r != 0 && r != 1)) return false;
         if (r) hi = m;

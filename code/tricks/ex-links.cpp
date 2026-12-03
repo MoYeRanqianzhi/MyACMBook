@@ -22,7 +22,8 @@ int main() {
             int x; cin >> x;
             auto [it, fresh] = first.emplace(x,i);
             if (fresh) continue;
-            int j = it->second;  // 同一个数字只连到它第一次出现的人。
+            // 数字 x 之前出现过：第 i 个人只连到最早拥有 x 的人，不和其他人两两连边。
+            int j = it->second;
             adj[i].emplace_back(j,x);
             adj[j].emplace_back(i,x);
         }
