@@ -11,7 +11,7 @@ struct XorTrie {
             u = nx[u][b];
         }
     }
-    // 树中至少要有一个数。先确定最高的不同位，再考虑较低位。
+    // 树中至少要有一个数。从最高位往低位走，每一位都尽量让异或结果为 1。
     uint32_t maxXor(uint32_t x) const {
         uint32_t ans = 0;
         int u = 0;

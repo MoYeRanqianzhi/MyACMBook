@@ -1,4 +1,4 @@
-// 先抄 SAM。扫描原串的每个前缀，在对应状态记一次结束位置。
+// 先抄 SAM。从根出发把原串读一遍，每读完一个前缀，就在到达的状态上记一次结束位置。
 vector<int> samCounts(const SAM& a, const string& s) {
     int m = sz(a.t), n = sz(s);
     vector<int> cnt(m), freq(n + 1), order(m);
@@ -9,7 +9,7 @@ vector<int> samCounts(const SAM& a, const string& s) {
     for (auto& v : a.t) freq[v.len]++;
     partial_sum(all(freq), freq.begin());
     for (int u = 0; u < m; u++) order[--freq[a.t[u].len]] = u;
-    // link 指向更短的串，所以从长到短累加不会漏掉子树里的结束位置。
+    // link 指向更短的串。按长度从长到短累加，轮到 u 时，子树里的结束位置都已加完。
     for (int i = m - 1; i > 0; i--) {
         int u = order[i];
         cnt[a.t[u].link] += cnt[u];

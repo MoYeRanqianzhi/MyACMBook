@@ -17,7 +17,8 @@ int main() {
     for (int& x : a) cin >> x;
     for (int& x : b) cin >> x;
     if (w == 1) { cout << n << '\n'; return 0; }
-    // 从后往前做差，第 1 到 w - 1 项才是模式。把它们移到下标 0 开始。
+    // 从后往前做差分，差分后的 b[1] 到 b[w - 1] 才是模式。
+    // 删掉 b[0]，让模式从下标 0 开始。
     for (int i = w - 1; i > 0; i--) b[i] -= b[i - 1];
     b.erase(b.begin());
     vector<int> pi(w - 1);
@@ -31,7 +32,7 @@ int main() {
         int d = a[i] - a[i - 1];
         while (j && d != b[j]) j = pi[j - 1];
         j += d == b[j];
-        if (j == sz(b)) ans++, j = pi[j - 1];  // 保留下一个重叠匹配
+        if (j == sz(b)) ans++, j = pi[j - 1];  // 退到最长边界，才能找到重叠的下一次匹配
     }
     cout << ans << '\n';
     return 0;

@@ -1,5 +1,6 @@
 struct Circle { D o; R r; };
-// h 是圆心到弦中点的距离，返回沿单位向量 u 的两个端点，相切时只返回一个。
+// mid 是弦中点，h 是圆心到 mid 的距离，u 是沿弦方向的单位向量。
+// 返回弦的两个端点；相切时只返回一个，不相交时返回空数组。
 vector<D> chord(D mid, D u, R r, R h) {
     if (sgn(h-r) > 0) return {};
     if (!sgn(h-r)) return {mid};

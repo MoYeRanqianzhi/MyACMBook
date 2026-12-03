@@ -3,7 +3,7 @@ int minRotation(const string& s) {
     while (i < n && j < n && k < n) {
         unsigned char a = s[(i + k) % n], b = s[(j + k) % n];
         if (a == b) { k++; continue; }
-        // 若从 i 开始的串较大，则从 i 到 i+k 开始的串也各有一个更小的对手。
+        // 从 i 读起较大。对 t = 0..k，从 i+t 读起也比从 j+t 读起大，可以一起跳过。
         if (a > b) i += k + 1;
         else j += k + 1;
         if (i == j) j++;

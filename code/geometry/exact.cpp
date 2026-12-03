@@ -1,7 +1,7 @@
 using Wide = __int128;
 Wide detI(Pt a, Pt b) { return Wide(a.x) * b.y - Wide(a.y) * b.x; }
 Wide normI(Pt a) { return Wide(a.x) * a.x + Wide(a.y) * a.y; }
-// 浮点排法用 (角度，长度平方) 作排序键；零向量的角度单独设为 -1。
+// 浮点做法的排序键是 (角度, 长度平方)。零向量的角度设为 -1，排在最前。
 auto angleKey(Pt p) {
     if (p == Pt{}) return pair{-1.L, Wide(0)};
     long double a = atan2l(p.y, p.x);

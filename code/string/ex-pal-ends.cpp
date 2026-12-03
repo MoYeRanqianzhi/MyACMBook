@@ -39,7 +39,7 @@ int main() {
             if (i - len == 0) left = max(left, len);
             if (i + len == 2 * sz(mid)) right = max(right, len);
         }
-        // 被删去的只能是中间一段，因此只能保留 mid 的前缀或后缀。
+        // 原串只能删去中间连续的一段，所以在 mid 中只能保留一个前缀或一个后缀。
         string keep = left >= right ? mid.substr(0, left) : mid.substr(sz(mid) - right);
         cout << s.substr(0, l) << keep << s.substr(r) << '\n';
     }

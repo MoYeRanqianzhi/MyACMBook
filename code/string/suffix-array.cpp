@@ -10,7 +10,8 @@ struct SuffixArray {
         partial_sum(cnt.begin(), cnt.begin() + classes, cnt.begin());
         for (int i = m - 1; i >= 0; i--) a[--cnt[rank[i]]] = i;
         for (int w = 1; w < m; w *= 2) {
-            // 将排好的起点都左移 w 位，第二段便有序了，只需按第一段稳定排序。
+            // a 已按长为 w 的排名排好。把每个起点减去 w，得到的顺序已按第二段排好，
+            // 再按第一段做一次稳定的计数排序即可。
             for (int i = 0; i < m; i++) from[i] = (a[i] - w + m) % m;
             fill(cnt.begin(), cnt.begin() + classes, 0);
             for (int x : from) cnt[rank[x]]++;
@@ -35,7 +36,7 @@ struct SuffixArray {
             int j = sa[rk[i] - 1];
             while (i + h < n && j + h < n && s[i + h] == s[j + h]) h++;
             height[rk[i]] = h;
-            if (h) h--;  // 下一个后缀少了首字节，已经匹配的部分最多少一个
+            if (h) h--;  // 下一个后缀少了首字节，公共前缀最多缩短 1
         }
     }
 };

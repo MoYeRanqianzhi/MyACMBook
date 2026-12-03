@@ -7,7 +7,7 @@ ll closest2(vector<Pt> p) {
     auto rec = [&](auto&& self, int l, int r) -> void {
         if (r-l < 2) return;
         int m = l + (r-l)/2;
-        ll x = p[m].x;  // 递归返回时，两半都已经改为按 y 排序。
+        ll x = p[m].x;  // 先记下分割线的横坐标：递归返回后，两半都已改为按 y 排序。
         self(self, l, m); self(self, m, r);
         merge(p.begin()+l, p.begin()+m, p.begin()+m, p.begin()+r,
               tmp.begin()+l, byY);
