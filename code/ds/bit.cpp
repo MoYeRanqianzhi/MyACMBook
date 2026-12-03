@@ -11,7 +11,7 @@ template <class T> struct BIT {
         return s;
     }
     T query(int l, int r) const { return l > r ? T{} : sum(r) - sum(l - 1); }  // [l, r]
-    // 最小的 p 使 sum(p) >= k（要求各位置非负，常用来求第 k 小）；不存在返回 n + 1
+    // 要求 k >= 1 且各位置非负；返回满足 sum(p) >= k 的最小正下标，无解返回 n + 1
     int kth(T k) const {
         int p = 0;
         for (int pw = 1 << __lg(max(n, 1)); pw; pw >>= 1)

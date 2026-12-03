@@ -22,6 +22,7 @@ Windows 的 cmd：
 ```bat
 mkdir contest
 cd contest
+rem 保存 main.cpp 和 in.txt 后执行：
 g++ -std=c++20 -O2 -Wall main.cpp -o a.exe
 a.exe
 a.exe < in.txt
@@ -52,7 +53,7 @@ a.exe < in.txt
   [`-DLOCAL`], [定义宏 `LOCAL`], [开启 `#ifdef LOCAL` 内的调试代码。],
   [`-D_GLIBCXX_DEBUG`], [启用 libstdc++ 的容器检查], [查越界和无效迭代器；同一个程序的各源文件用同一设置。],
   [`-fsanitize=address,undefined`], [插入内存与部分未定义行为检查], [Linux 上查越界、释放后访问或溢出；Windows 的 MinGW 不用这组检查。],
-  [`-Wl,--stack=268435456`], [Windows 链接时指定栈保留大小], [本地深递归。Linux 用 `ulimit -s unlimited`，它是 shell 命令，不是编译选项。],
+  [`-Wl,--stack=268435456`], [Windows 链接时指定栈保留大小], [本地深递归。Linux 用 #box[`ulimit -s unlimited`]，它是 shell 命令，不是编译选项。],
   [`-static`], [尝试静态链接], [有静态库且环境要求时用；产物常更大。],
   [`-fsyntax-only`], [只检查语法和类型，不生成程序], [快速查编译错误，不检查链接是否成功。],
 )
@@ -60,7 +61,6 @@ a.exe < in.txt
 `gnu++` 在同一版本的 C++ 标准上启用 GNU 扩展；评测的「GNU G++20」或「gnu++20」对本书而言与
 `-std=c++20` 同属 C++20。省略 `-std` 时用编译器的默认模式：实测 MinGW g++ 14.1.0 默认是
 `gnu++17`（`__cplusplus` 为 `201703L`），别假定别的版本相同。
-老编译器需要改哪些写法，可查 C++ 语法速查一章。
 
 #ftable(columns: (1fr, 1fr, 1fr), header: ([标准模式], [GNU 模式], [`__cplusplus`]),
   [`c++11`], [`gnu++11`], [`201103L`],
@@ -83,6 +83,7 @@ g++ -std=c++20 -O0 -g -DLOCAL -fsanitize=address,undefined main.cpp -o a
 g++ -std=c++20 -O0 -g -DLOCAL -D_GLIBCXX_DEBUG main.cpp -o a.exe
 ```
 
+#block(breakable: false)[
 === 运行与重定向
 
 `<` 指定标准输入，`>` 把标准输出写入文件（覆盖已有内容）；`cerr` 默认留在终端。先检查输入、输出文件名没有写反。
@@ -92,6 +93,7 @@ g++ -std=c++20 -O0 -g -DLOCAL -D_GLIBCXX_DEBUG main.cpp -o a.exe
   [Windows cmd], [`a.exe < a.in > a.out`],
   [Windows PowerShell], [`cmd /c "a.exe < a.in > a.out"`],
 )
+]
 
 PowerShell 不支持用 `<` 重定向标准输入，借 cmd 可同时避免输出编码问题。Windows PowerShell 5.1
 直接用 `>` 写原生程序的文本输出，文件通常是带 BOM 的 UTF-16LE；PowerShell 7.4 起，原生程序的标准输出用
@@ -121,7 +123,7 @@ cmp a.out a.ans
 `-b` 忽略空白数量的区别，`-w` 连有无空白也忽略，`--strip-trailing-cr` 可排除 CRLF 与 LF 的行尾差异。
 排查时也检查最后一行有没有换行；不要把忽略空白后的相同当成逐字节相同。
 
-cmd 的 `fc` 以文件名和成对的上下文显示差异。用 `/w` 压缩比较时计入的空白，用 `/n` 显示行号；没有差异时
+cmd 的 `fc` 以文件名和成对的上下文显示差异。用 `/w` 忽略行首、行尾的空白，并把其余连续空白按一个空格比较；用 `/n` 显示行号；没有差异时
 退出状态为 `0`。
 ```bat
 fc a.out a.ans
@@ -129,10 +131,10 @@ fc /w a.out a.ans
 fc /n a.out a.ans
 ```
 
-PowerShell 中 `fc` 可能是别名，不是 cmd 的文件比较器。下例按读到的行比较，`<=` 来自 `a.out`，`=>` 来自
+PowerShell 中 `fc` 可能是别名，不是 cmd 的文件比较器。下例按读到的行比较，区分大小写，`<=` 来自 `a.out`，`=>` 来自
 `a.ans`。它不保证发现所有换序，也不检查换行字节；顺序或字节是答案的一部分时改用逐字节比较。
 ```powershell
-Compare-Object (Get-Content a.out) (Get-Content a.ans)
+Compare-Object @(Get-Content a.out) @(Get-Content a.ans) -CaseSensitive
 ```
 
 === 退出状态与时间
@@ -192,7 +194,7 @@ Bash 看 `real`（经过时间），也可看 `user`、`sys`；PowerShell 看 `T
 默认用 `cin`、`cout` 和主模板的两行设置。普通换行写 `cout << '\n';`，`endl` 还会刷新缓冲区。
 交互题要在每次询问后显式 `cout << flush;` 再读回答。关闭同步后不要在同一标准流上混用 C 与 C++ 接口。
 
-读到文件结束时，让提取操作本身决定是否进入循环：
+读取整数直到文件结束或提取失败时，让提取操作本身决定是否进入循环：
 ```cpp
 int x;
 while (cin >> x) {
@@ -218,18 +220,18 @@ if (cin >> n) {
 #code-file("/code/template/fio.cpp", prefix: "fio", title: "缓冲输入", note: [线性扫描输入字节])
 #usage[把模板放在 `solve()` 前。已知输入个数时用 `int n; fin >> n;`，或用
   `fin >> x >> s >> ch;` 连读。字符串按空白分词，`char` 读下一非空白字符；不读小数。
-  每次读入时间与跨过的字节数成正比，固定缓冲区 64 KiB，字符串另计。]
+  整数须为十进制数字，可带负号但不支持正号。须保证每次都有合法输入。每次读入时间与跨过的字节数成正比，固定缓冲区 64 KiB，字符串另计。]
 #warn[不要和 `cin`、`scanf` 混读 `stdin`。`fin` 不提供流状态，不能写 `while (fin >> x)`；未知组数时用
   标准流。输入按 ASCII 处理。负数的绝对值也必须装得进目标有符号类型，最小负值不适用；数与数用空白分隔。]
 
 === 128 位整数 <tpl:i128>
 
-两个 `long long` 的乘积装不下 64 位，且不必用到任意精度时，可用支持 `__int128` 的 64 位 GNU C++ 编译器。
+两个 `long long` 的乘积可能装不进 `long long`，且不必用到任意精度时，可用支持 `__int128` 的 64 位 GNU C++ 编译器。
 #code-file("/code/template/i128.cpp", prefix: "i128", title: "十进制读写", note: [每个数与位数成正比])
-#usage[模板接在主模板的常量后。用 `__int128 x = read128();` 读合法十进制词，用
-  `print128(x); cout << '\n';` 输出。乘法前转换，例如 `(__int128)a * b`；算完再转已来不及。]
+#usage[模板接在主模板的常量后。用 `__int128 x = read128();` 读十进制整数（可带负号，不带正号），用
+  #box[`print128(x);`] 输出，再用 #box[`cout << '\n';`] 换行。乘法前转换，例如 `(__int128)a * b`；算完再转已来不及。]
 #warn[模板先处理绝对值，输入和输出都不支持 $-2^127$；可用范围是 $[-(2^127-1), 2^127-1]$，
-  也不要在读入失败后调用 `read128()`。输出函数不加分隔符；读写各需与十进制位数相称的时间和临时空间。]
+  每次调用 `read128()` 时都须有合法输入。输出函数不加分隔符；读写各需与十进制位数相称的时间和临时空间。]
 
 === `printf` / `scanf` 格式速查
 
@@ -241,7 +243,7 @@ if (cin >> n) {
   [`%f`], [`double`（`float` 自动提升）], [`float*`；`double*` 用 `%lf`。],
   [`%.10f`], [`double`，保留十位小数], [只用于输出；输入格式没有小数位精度。],
   [`%Lf`], [`long double`], [`long double*`；MinGW 见下文。],
-  [`%s`], [以零字符结尾的字符串], [`char buf[32]` 用 `%31s`，为结尾 `\0` 留一格。],
+  [`%s`], [以零字符结尾的字符串], [`char buf[32]` 用 `%31s`，跳过前导空白后最多读 31 个非空白字符，为 `\0` 留一格。],
   [`%c`], [一个字符], [`char*`，含空白。格式写 `" %c"` 才会先跳过空白。],
   [`%x`], [`unsigned int`，十六进制], [`unsigned int*`，输入可带 `0x`。],
 )
@@ -279,17 +281,18 @@ if (cin >> n) {
 === 网格方向 <tpl:dir>
 #code-file("/code/template/dir.cpp", prefix: "dir", title: "四邻与八邻")
 #usage[接在主模板常量后。行号向下、列号向右。对 `k = 0, 1, 2, 3` 取 `(x + dx[k], y + dy[k])`
-  依次得到上、右、下、左，八邻时循环到 `k < 8`。例如 0 起点网格先判 `0 <= nx && nx < n`、
-  `0 <= ny && ny < m`，再访问格子。每格枚举固定四或八个方向，时间与空间都是常数级。]
+  依次得到上、右、下、左，八邻时循环到 `k < 8`。例如 0 起点网格先判 #box[`0 <= nx && nx < n`]、
+  #box[`0 <= ny && ny < m`]，再访问格子。每格枚举固定四或八个方向，时间与空间都是常数级。]
 
 === 计数循环 <tpl:fori>
 #code-file("/code/template/fori.cpp", prefix: "fori", title: "从 0 枚举")
-#usage[写在 `solve()` 等函数内，已有 `int n`，把操作填到空行。例如 `a` 有 `n` 个元素时用 `a[i]`。
+#usage[写在 `solve()` 等函数内，已有非负的 `int n`，把操作填到空行。例如 `a` 有 `n` 个元素时用 `a[i]`。
   枚举半开区间 `[0, n)`；`n = 0` 时不进循环。循环本身耗时 $O(n)$，额外空间 $O(1)$。]
 
 === 范围循环 <tpl:fors>
 #code-file("/code/template/fors.cpp", prefix: "fors", title: "按容器顺序遍历")
-#usage[写在函数内，`a` 是可遍历容器。`x` 引用当前元素，改 `x` 会改原容器中的元素（若该元素可写）。
+#usage[写在函数内，`a` 是遍历时返回元素引用的容器。`x` 引用当前元素，改 `x` 会改原容器中的元素（若该元素可写）。
+  `vector<bool>` 要用 `auto&& x`。
   只读可写 `const auto& x`。循环不提供下标，每个元素访问一次，额外空间 $O(1)$。]
 #warn[遍历 `vector` 时不要在循环里插入或删除元素，迭代器可能失效。]
 
@@ -298,12 +301,15 @@ if (cin >> n) {
 选小规模输入，用一个容易验证的慢程序当参考。对同一份输入分别运行两个程序，找第一组输出不同的例子。
 先比较答案，再手算反例判断谁错。全部一致只表示检查过这些数据。
 
+#block(breakable: false)[
 === 数据生成器 <tpl:gen>
 #code-file("/code/template/gen.cpp", prefix: "gen", title: "按种子生成数据")
+]
+
 #usage[单独保存为 `gen.cpp`。脚本把正整数种子作为第一个命令行参数；无参数时用 `1`。示例输出
-  `n`（1 到 10）和同一行的 `n` 个整数（1 到 100）。`randPerm(n)` 返回 `1..n` 的排列，
-  `randTree(n)` 对 `n >= 1` 返回同编号的树边，`randStr(n, 'a', 'c')` 返回长度为 `n` 的字符串。
-  三个助手均用 $O(n)$ 时间和空间，要求大小装得进 `int`。]
+  第一行输出 `n`（1 到 10），第二行输出 `n` 个整数（1 到 100）。`randPerm(n)` 返回 `1..n` 的排列，
+  `randTree(n)` 对 `1 <= n < INT_MAX` 返回同编号的树边，`randStr(n, 'a', 'c')` 返回长度为 `n`、字符在 `a` 到 `c` 之间的字符串。
+  三个助手均用 $O(n)$ 时间和空间；排列长度和字符串长度为非负 `int`，字符范围的左右端点不可颠倒。]
 #tip[替换生成逻辑为题目格式。除了随机输入，也要定向生成最小规模、全相等、极端权值和特殊图形。]
 
 === 参考程序 <tpl:brute>
@@ -314,14 +320,18 @@ if (cin >> n) {
 === 对拍脚本
 
 把 `sol.cpp`、`brute.cpp`、`gen.cpp` 和脚本放进一个单独目录。在 cmd 输入 `stress.bat`；
-Bash 输入 `bash stress.sh`。每轮的种子是轮号，共试 100 轮。脚本会覆盖其同名产物；出错先复制 `stress.in`，
+Bash 输入 #box[`bash stress.sh`]。每轮的种子是轮号，共试 100 轮。脚本会覆盖其同名产物；出错先复制 `stress.in`，
 不要马上重跑。`stress.out` 是待测输出，`stress.ans` 是参考输出。脚本比较完整输出，对某些允许多种答案的题，
 需要自行把比较改为检查答案是否有效。
 
+#block(breakable: false)[
 #code-file("/code/template/stress.bat", title: "Windows cmd", lang: "bat")
+]
+#block(breakable: false)[
 #code-file("/code/template/stress.sh", title: "Bash", lang: "bash")
+]
 
-正常匹配退出 `0`，发现差异退出 `1`，比较失败退出 `2`。遇到编译和运行错误也会停止；单轮卡住时手动中断。
+正常匹配退出 `0`，发现差异退出 `1`，编译、运行或比较失败退出 `2`。单轮卡住时手动中断。
 
 == 数据范围与复杂度 <sec:complexity-budget>
 
@@ -334,9 +344,10 @@ Bash 输入 `bash stress.sh`。每轮的种子是轮号，共试 100 轮。脚�
   [约 400], [$O(n^3)$], [三重循环的区间转移、Floyd；注意数据类型与常数。],
   [约 $10^4$], [$O(n^2)$ 已靠近预算], [双层枚举或简单 DP；时间紧时考虑 $O(n log n)$。],
   [约 $10^5$ 到 $10^6$], [$O(n log n)$ 或 $O(n)$], [排序、树状数组、扫描；频繁查询要另算总次数。],
-  [约 $10^7$ 以上], [$O(n)$ 且常数小], [单遍扫描、筛法；先算读入量和数组字节数。],
+  [约 $10^7$ 以上], [$O(n)$ 且常数小], [单遍扫描、线性筛；先算读入量和数组字节数。],
 )
 
+#block(breakable: false)[
 == 提交前检查清单 <sec:submit-check>
 
 + 确认语言、组数、下标和区间；多组数据要重置容器、标记和答案。
@@ -348,6 +359,7 @@ Bash 输入 `bash stress.sh`。每轮的种子是轮号，共试 100 轮。脚�
   [TLE], [用上界形状计时；估算循环总次数，查二分是否推进、队列是否重复入队、是否逐行刷新。],
   [MLE], [把元素个数乘 `sizeof` 后相加，计入边的双向存储、每层 DP、容器容量与递归栈。],
 )
+]
 
 == 模板前缀索引 <sec:prefix-index>
 
@@ -360,7 +372,7 @@ Bash 输入 `bash stress.sh`。每轮的种子是轮号，共试 100 轮。脚�
   }
 }
 
-#ftable(columns: (54pt, 0.92fr, 1.08fr, 12pt, 54pt, 0.92fr, 1.08fr),
+#ftable(columns: (50pt, 1.18fr, 0.82fr, 10pt, 54pt, 1.18fr, 0.82fr),
   header: ([前缀], [用途], [位置], [], [前缀], [用途], [位置]),
   [`acm`], [比赛主程序], tpl-where("acm", [比赛模板]), [], [`scc`], [强连通分量], [图论进阶],
   [`fio`], [缓冲快读], tpl-where("fio", [比赛模板]), [], [`kuhn`], [二分图最大匹配], [图论进阶],
