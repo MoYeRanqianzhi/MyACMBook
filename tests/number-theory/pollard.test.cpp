@@ -5,6 +5,13 @@ mt19937_64 rng(20251030);
 ll rnd(ll l, ll r) { return uniform_int_distribution<ll>(l, r)(rng); }
 
 int main() {
+    assert(rhoStep(2, ULLONG_MAX - 1, ULLONG_MAX) == 3);
+    for (int i = 0; i < 500; i++) {
+        u64 n = rng() | 1ULL, x = rng() % n, c = rng() % n;
+        assert(rhoStep(x, c, n) == ((__uint128_t)x * x + c) % n);
+    }
+    assert(factorize(4294967291ULL * 4294967291ULL) ==
+           vector<u64>({4294967291ULL, 4294967291ULL}));
     auto slow = [](u64 n) {
         if (n < 2) return false;
         for (u64 d = 2; d * d <= n; d++)
