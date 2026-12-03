@@ -229,23 +229,37 @@
   block(below: 4mm, text(font: font-display, size: 26pt, tracking: 0.04em, it.body))
   line(length: 28mm, stroke: 0.9pt + ink)
   v(5mm)
-  // 本章小节目录：两栏排列，便于翻到章首后直接定位。
+  // 本章小节目录：翻到章首即可按页码定位，不必回到书前的总目录。
+  // Typst 的分栏不会自动平衡，先排满左栏再排右栏，所以这里手工把条目对半分成两栏：
+  // 左栏取前 ceil(n / 2) 条，右栏取其余；两栏各自独立排列，一栏里的长标题折行不会撑开另一栏的行距。
   context {
     let nexts = query(heading.where(level: 1).after(loc)).filter(h => h.location() != loc)
     let sel = selector(heading.where(level: 2)).after(loc)
     if nexts.len() > 0 { sel = sel.before(nexts.first().location()) }
-    if query(sel).len() == 0 { return }
+    let secs = query(sel)
+    if secs.len() == 0 { return }
+    // 一条目录：编号、标题与点线、页码。标题过长时在本栏内折行，点线与页码对齐到最后一行。
+    let entry(h) = {
+      let hl = h.location()
+      let num = numbering("1.1", ..counter(heading).at(hl))
+      let pg = counter(page).at(hl).first()
+      link(hl, grid(
+        columns: (2.6em, 1fr, 1.6em),
+        align: (left + top, left + bottom, right + bottom),
+        text(fill: gray-text, num),
+        [#h.body#box(width: 1fr, inset: (left: 3pt, right: 2pt), repeat(text(fill: gray-light)[.], gap: 2pt))],
+        str(pg),
+      ))
+    }
+    let half = calc.ceil(secs.len() / 2)
+    let column(hs) = stack(spacing: 0.75em, ..hs.map(entry))
     set text(size: 9pt)
-    show outline.entry: e => link(e.element.location(), grid(
-      columns: (2.4em, 1fr, auto),
-      text(fill: gray-text, e.prefix()),
-      [#e.body()#box(width: 1fr, inset: (x: 3pt), repeat(text(fill: gray-light)[.], gap: 2pt))],
-      e.page(),
-    ))
+    set par(justify: false)
     block(
-      inset: (y: 3mm),
+      width: 100%,
+      inset: (y: 3.2mm),
       stroke: (top: 0.4pt + gray-rule, bottom: 0.4pt + gray-rule),
-      columns(2, gutter: 9mm, outline(title: none, target: sel)),
+      grid(columns: (1fr, 1fr), column-gutter: 10mm, column(secs.slice(0, half)), column(secs.slice(half))),
     )
   }
   v(6mm)
