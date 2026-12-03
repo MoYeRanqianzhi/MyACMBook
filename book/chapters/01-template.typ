@@ -4,6 +4,35 @@
 
 == 开赛清单 <sec:contest-start>
 
+=== 一行编译运行 <sec:oneline>
+
+把 `a.cpp`、`a.in` 和对照用的 `a.ans` 放在当前目录。每条命令输入一次，之后按上方向键调出重跑。
+各终端的第一条命令比较输出，第二条只显示输出。命令在纸上折行时，仍在终端里输成一行。
+
+Linux Bash：
+```bash
+g++ -std=c++20 -O2 -Wall -Wextra a.cpp -o a && ./a <a.in >a.out && diff -Zqs a.out a.ans
+g++ -std=c++20 -O2 -Wall -Wextra a.cpp -o a && ./a <a.in >a.out && cat a.out
+```
+
+Windows cmd：
+```bat
+g++ -std=c++20 -O2 -Wall -Wextra a.cpp -o a.exe&& a.exe<a.in>a.out&& fc /w a.out a.ans
+g++ -std=c++20 -O2 -Wall -Wextra a.cpp -o a.exe&& a.exe<a.in>a.out&& type a.out
+```
+
+Windows PowerShell 5.1 和 PowerShell 7 都用下面两条，由 cmd 处理输入重定向和 `&&`：
+```powershell
+cmd /c "g++ -std=c++20 -O2 -Wall -Wextra a.cpp -o a.exe&& a.exe<a.in>a.out&& fc /w a.out a.ans"
+cmd /c "g++ -std=c++20 -O2 -Wall -Wextra a.cpp -o a.exe&& a.exe<a.in>a.out&& type a.out"
+```
+
+`&&` 只在前一步退出状态为 `0` 时继续；编译或运行失败都不会开始比较。程序运行时会覆盖 `a.out`。
+Bash 下 #box[`diff -Zqs`] 忽略行尾空白，不区分 CRLF 和 LF，并报告两文件相同或不同。
+Windows 下 `fc /w` 也不区分 CRLF 和 LF；它忽略行首、行尾的空白，并把行中的连续空格或制表符当成一个空格比较。
+`fc` 会显示是否存在差异；空格本身有意义时，不要用 `/w`。
+
+#block(breakable: false)[
 + 在比赛允许的位置建一个独立目录，进入该目录。把 @tpl:acm 抄成 `main.cpp`，先在 `solve()` 里读一个整数并原样输出。
 + 用当前机器的终端编译。确认没有报错或警告，再运行可执行文件。先直接输入一个数，再把同一个数放进 `in.txt`，用重定向重跑，两次都要看到预期输出。
 + 确认评测语言和题目的输入组数。每题另存源码；调试时保留样例和第一组出错的输入，不要拿下一组数据覆盖它。
@@ -31,9 +60,7 @@ a.exe < in.txt
 在 PowerShell 中运行当前目录的程序要写 `.\a.exe`；文件重定向见 @sec:toolchain。
 手输多组数据直到文件结束时，Linux 在空行按 Ctrl+D，Windows 控制台在空行按 Ctrl+Z 再按回车。
 这会结束输入，不等同于 Ctrl+C 中断程序。按预定个数读取的程序则不必手动发结束符。
-
-#tip[深递归优先改迭代。本地加大栈：Linux 运行前用 `ulimit -s unlimited`；Windows MinGW 编译时加
-  `-Wl,--stack=268435456`，预留 256 MiB。两者都不保证评测端的栈大小。]
+]
 
 == 工具链与命令行 <sec:toolchain>
 
@@ -57,6 +84,9 @@ a.exe < in.txt
   [`-static`], [尝试静态链接], [有静态库且环境要求时用；产物常更大。],
   [`-fsyntax-only`], [只检查语法和类型，不生成程序], [快速查编译错误，不检查链接是否成功。],
 )
+
+#tip[深递归优先改迭代。本地加大栈：Linux 运行前用 `ulimit -s unlimited`；Windows MinGW 编译时加
+  `-Wl,--stack=268435456`，预留 256 MiB。两者都不保证评测端的栈大小。]
 
 `gnu++` 在同一版本的 C++ 标准上启用 GNU 扩展；评测的「GNU G++20」或「gnu++20」对本书而言与
 `-std=c++20` 同属 C++20。省略 `-std` 时用编译器的默认模式：实测 MinGW g++ 14.1.0 默认是
@@ -167,9 +197,11 @@ Measure-Command { cmd /c "a.exe < a.in > a.out" }
 Bash 看 `real`（经过时间），也可看 `user`、`sys`；PowerShell 看 `TotalMilliseconds`，其中包含启动 cmd 的时间。
 测程序常数用同一份接近上界的输入，不要拿手输的等待时间和评测时间比较。
 
+#block(breakable: false)[
 == 主模板 <tpl:acm>
 
 #code-file("/code/template/acm.cpp", prefix: "acm", title: "主程序")
+]
 
 #ftable(columns: (0.65fr, 4fr), header: ([行号], [作用]),
   [1], [包含 GNU C++ 的常用标准库头。],
@@ -202,6 +234,7 @@ while (cin >> x) {
 }
 ```
 
+#block(breakable: false)[
 读完数字后若要读*下一行*，先丢弃当前行中的剩余字符和换行。若要的恰是本行剩余文本，不要调用 `ignore`。
 ```cpp
 int n;
@@ -213,7 +246,9 @@ if (cin >> n) {
 ```
 `getline` 取走换行但不把它放进 `line`，可读到空行。`getline(cin >> ws, line)` 会跳过所有前导空白，包括
 空行和缩进，只在它们无意义时使用。
+]
 
+#block(breakable: false)[
 === 快读 <tpl:fio>
 
 当大量整数或短词的输入确实占主要时间时，用固定缓冲区批量读取 `stdin`，减少逐字符的库调用。
@@ -223,7 +258,9 @@ if (cin >> n) {
   整数须为十进制数字，可带负号但不支持正号。须保证每次都有合法输入。每次读入时间与跨过的字节数成正比，固定缓冲区 64 KiB，字符串另计。]
 #warn[不要和 `cin`、`scanf` 混读 `stdin`。`fin` 不提供流状态，不能写 `while (fin >> x)`；未知组数时用
   标准流。输入按 ASCII 处理。负数的绝对值也必须装得进目标有符号类型，最小负值不适用；数与数用空白分隔。]
+]
 
+#block(breakable: false)[
 === 128 位整数 <tpl:i128>
 
 两个 `long long` 的乘积可能装不进 `long long`，且不必用到任意精度时，可用支持 `__int128` 的 64 位 GNU C++ 编译器。
@@ -232,6 +269,7 @@ if (cin >> n) {
   #box[`print128(x);`] 输出，再用 #box[`cout << '\n';`] 换行。乘法前转换，例如 `(__int128)a * b`；算完再转已来不及。]
 #warn[模板先处理绝对值，输入和输出都不支持 $-2^127$；可用范围是 $[-(2^127-1), 2^127-1]$，
   每次调用 `read128()` 时都须有合法输入。输出函数不加分隔符；读写各需与十进制位数相称的时间和临时空间。]
+]
 
 === `printf` / `scanf` 格式速查
 
@@ -272,11 +310,13 @@ if (cin >> n) {
 
 == 随机数、方向与循环 <sec:contest-small-templates>
 
+#block(breakable: false)[
 === 随机整数与打乱 <tpl:rng>
 #code-file("/code/template/rng.cpp", prefix: "rng", title: "随机数")
 #usage[接在主模板常量后；`ll x = rnd(-5, 5);` 从闭区间均匀取值，要求左端不大于右端，端点为
   `long long`。`shuffle(all(v), rng);` 原地打乱，耗时与元素数成正比；取一个整数的期望时间为常数级。
   对拍想复现时，在第一次使用前调用 `rng.seed(123);`，同一环境用同样的调用顺序。]
+]
 
 === 网格方向 <tpl:dir>
 #code-file("/code/template/dir.cpp", prefix: "dir", title: "四邻与八邻")
@@ -306,8 +346,8 @@ if (cin >> n) {
 #code-file("/code/template/gen.cpp", prefix: "gen", title: "按种子生成数据")
 ]
 
-#usage[单独保存为 `gen.cpp`。脚本把正整数种子作为第一个命令行参数；无参数时用 `1`。示例输出
-  第一行输出 `n`（1 到 10），第二行输出 `n` 个整数（1 到 100）。`randPerm(n)` 返回 `1..n` 的排列，
+#usage[单独保存为 `gen.cpp`。脚本把正整数种子作为第一个命令行参数；无参数时用 `1`。示例第一行输出 `n`（1 到 10），
+  第二行输出 `n` 个整数（1 到 100）。`randPerm(n)` 返回 `1..n` 的排列，
   `randTree(n)` 对 `1 <= n < INT_MAX` 返回同编号的树边，`randStr(n, 'a', 'c')` 返回长度为 `n`、字符在 `a` 到 `c` 之间的字符串。
   三个助手均用 $O(n)$ 时间和空间；排列长度和字符串长度为非负 `int`，字符范围的左右端点不可颠倒。]
 #tip[替换生成逻辑为题目格式。除了随机输入，也要定向生成最小规模、全相等、极端权值和特殊图形。]
@@ -361,6 +401,7 @@ Bash 输入 #box[`bash stress.sh`]。每轮的种子是轮号，共试 100 轮�
 )
 ]
 
+#block(breakable: false)[
 == 模板前缀索引 <sec:prefix-index>
 
 #let tpl-where(key, fallback) = context {
@@ -396,3 +437,4 @@ Bash 输入 #box[`bash stress.sh`]。每轮的种子是轮号，共试 100 轮�
   [`lca`], [倍增求最近公共祖先], [树上问题], [], [`geo`], [点、叉积、凸包与面积], [计算几何],
   [`hld`], [重链剖分], [树上问题], [], [], [], [],
 )
+]
