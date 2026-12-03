@@ -9,7 +9,7 @@ ll invMod(ll a, ll m) {  // a 在模 m 下的逆元，不存在返回 -1
     if (exgcd((a % m + m) % m, m, x, y) != 1) return -1;
     return (x % m + m) % m;
 }
-// 合并方程组 x ≡ r[i] (mod m[i])，返回 {最小非负解, lcm}。
+// 合并方程组 x ≡ r[i] (mod m[i])，返回 {最小非负解, lcm}；
 // 无解返回 {-1, -1}。要求 lcm 不超过 long long
 pair<ll, ll> crt(const vector<ll>& r, const vector<ll>& m) {
     ll R = 0, M = 1;
