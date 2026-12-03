@@ -50,7 +50,7 @@ struct Big {
                 t += c.a[i + j] + a[i] * b.a[j];
                 c.a[i + j] = t % 10; t /= 10;
             }
-            c.a[i + sz(b.a)] = t;  // 更低各行的进位都在这一位之前
+            c.a[i + sz(b.a)] = t;  // 第 i 行的最后进位
         }
         c.trim(); return c;
     }

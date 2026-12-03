@@ -7,7 +7,7 @@ struct Jump {
     }
     int go(int x, ull k) const {
         for (int j = 0; k; ++j, k >>= 1)
-            if (k & 1) x = up[j][x];  // 拼上长度为 2^j 的一跳
+            if (k & 1) x = up[j][x];  // k 的第 j 位为 1，就再跳 2^j 步
         return x;
     }
 };
