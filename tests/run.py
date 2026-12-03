@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import unicodedata
@@ -28,9 +29,16 @@ def read(path):
     return path.read_text(encoding="utf-8")
 
 
+# On Windows a MinGW program loads libstdc++-6.dll from PATH. When another toolchain's copy comes
+# first (Git for Windows ships an older one), programs that need newer symbols die with
+# STATUS_ENTRYPOINT_NOT_FOUND (0xC0000139). Put the directory of the g++ that built them first.
+GXX_DIR = Path(shutil.which("g++") or "g++").resolve().parent
+RUN_ENV = {**os.environ, "PATH": f"{GXX_DIR}{os.pathsep}{os.environ.get('PATH', '')}"}
+
+
 def run(command, cwd, timeout=None):
     proc = subprocess.run(command, cwd=cwd, capture_output=True, encoding="utf-8",
-                          errors="replace", timeout=timeout)
+                          errors="replace", timeout=timeout, env=RUN_ENV)
     output = " ".join((proc.stdout + "\n" + proc.stderr).split())
     if proc.returncode:
         raise ValueError(f"exit {proc.returncode}: {output}")
