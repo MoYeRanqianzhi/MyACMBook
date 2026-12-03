@@ -1,4 +1,4 @@
-// 位 i 表示总重量 i 可达。每件物品只能取一次，只保留 0 到 63。
+// 第 i 位为 1 表示能凑出总重量 i。每件物品最多取一次，只记录 0 到 63 的重量。
 bitset<64> reachable(const vector<int>& weights) {
     bitset<64> b;
     b.set(0);

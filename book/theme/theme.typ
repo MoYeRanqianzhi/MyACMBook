@@ -363,20 +363,26 @@
   show raw.where(block: true): it => code-block(it)
   // 行内代码：整段不可断开会把前一行的字距拉开，在连字符处断开又会让 `-Wl,--stack` 之类的参数抄错，
   // 所以只允许在空格处断行：按空格切成若干不可断开的小段，再整体加浅灰底。
-  show raw.where(block: false): it => highlight(
-    fill: gray-fill-strong,
-    extent: 1.2pt,
-    top-edge: 0.82em,
-    bottom-edge: -0.24em,
-    radius: 1.5pt,
-    text(
-      font: font-mono,
-      size: 8.8pt,
-      ligatures: false,
-      features: (calt: 0),
-      it.text.split(" ").map(w => box(w)).join(" "),
-    ),
-  )
+  // 末尾加一个 word joiner（U+2060）：小段是盒子，按 Unicode 断行规则，盒子与紧跟的「；」「：」之间
+  // 可以断开，会让它们落到下一行行首。「（」后、「、」「。」「）」前本来就不断行，所以开头不加，
+  // 否则「`a`、`b`」连写时「、」两侧都不能断，只能从代码中间的空格断开。
+  show raw.where(block: false): it => {
+    highlight(
+      fill: gray-fill-strong,
+      extent: 1.2pt,
+      top-edge: 0.82em,
+      bottom-edge: -0.24em,
+      radius: 1.5pt,
+      text(
+        font: font-mono,
+        size: 8.8pt,
+        ligatures: false,
+        features: (calt: 0),
+        it.text.split(" ").map(w => box(w)).join(" "),
+      ),
+    )
+    sym.wj
+  }
 
   // 列表与表格
   set list(indent: 0.6em, body-indent: 0.55em, marker: (text(size: 0.8em)[■], [–]))

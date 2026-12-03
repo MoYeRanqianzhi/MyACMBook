@@ -1,4 +1,4 @@
-// 从下标 i 起删掉至多 k 项，返回下一项；删到末尾就没有下一项。
+// 从下标 i 开始删除最多 k 个元素，返回被删部分后面的那个元素；删到末尾时返回 nullopt。
 optional<int> cut(vector<int>& v, int i, int k) {
     auto it = v.begin() + i;
     auto after = v.erase(it, it + min(k, sz(v) - i));
