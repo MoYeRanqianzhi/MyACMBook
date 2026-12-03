@@ -1,4 +1,4 @@
-// prev[k] 已知。把 [k,j) 作为非空的最后一段，计算 j=first..n。
+// prev[k] 是上一层的结果。对 j = first..n，以非空的 [k,j) 为最后一段求 f[j]。
 template <class Cost>
 vector<ll> divideLayer(const vector<ll>& prev, int first, Cost cost) {
     int n = sz(prev) - 1;
@@ -8,7 +8,7 @@ vector<ll> divideLayer(const vector<ll>& prev, int first, Cost cost) {
         int j = midpoint(l, r), opt = a;
         for (int k = a; k <= min(b, j - 1); ++k) if (prev[k] != LINF) {
             ll v = prev[k] + cost(k, j);
-            if (v < f[j]) { f[j] = v; opt = k; }  // 并列时取最左
+            if (v < f[j]) { f[j] = v; opt = k; }  // 有多个最优切点时取最左的
         }
         self(self, l, j - 1, a, opt);
         self(self, j + 1, r, opt, b);

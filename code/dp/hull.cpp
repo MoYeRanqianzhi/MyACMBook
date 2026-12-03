@@ -11,11 +11,11 @@ struct MinHull {
             auto a = q[sz(q) - 2], c = q.back();
             if ((Wide(c.b) - a.b) * (c.m - Wide(m))
                 < (Wide(b) - c.b) * (a.m - Wide(c.m))) break;
-            q.pop_back();  // 两个交点顺序颠倒，中间的线不会单独最优
+            q.pop_back();  // 交点顺序颠倒，中间那条线在任何位置都不是唯一最优
         }
         q.push_back({m, b});
     }
-    Wide get(ll x) {  // 横坐标非减，且队列非空
+    Wide get(ll x) {  // 查询的横坐标非降，队列不能为空
         auto val = [x](Line l) { return Wide(l.m) * x + l.b; };
         while (sz(q) >= 2 && val(q[1]) <= val(q[0])) q.pop_front();
         return val(q.front());
