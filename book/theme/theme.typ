@@ -1,7 +1,8 @@
 // 全书排版主题。
 //
 // 设计原则：
-// - 正文全黑，只有代码块彩色高亮；所有提示框、表格、页眉都只用黑与灰，黑白打印不丢信息。
+// - 简约的衬线书籍风格：标题用方正小标宋，正文用思源宋体，西文与数字用 Libertinus，页眉用楷体。
+// - 正文全黑，只有代码块彩色高亮；提示框、表格、页眉都只用黑与灰，黑白打印不丢信息。
 // - 双面印刷：页边距内宽外窄（装订侧在内），页码、页眉、章节拇指索引都放在外侧，方便赛场快速翻找。
 // - 代码从 /code 下的真实 .cpp 文件读入（`code-file`），书中的代码与测试编译的代码是同一份文件。
 //
@@ -9,21 +10,24 @@
 
 // ---------- 字体与颜色 ----------
 
+// 字体列表按顺序回退：西文字形先取 Libertinus，中文字形再落到后面的中文字体。
 #let font-serif = ("Libertinus Serif", "Source Han Serif")
-#let font-sans = ("HarmonyOS Sans SC",)
+#let font-display = ("Libertinus Serif", "FZXiaoBiaoSong-B05S")
+#let font-kai = ("Libertinus Serif", "STKaiti", "KaiTi")
 #let font-mono = ("JetBrainsMono NFM", "HarmonyOS Sans SC")
 #let font-math = ("New Computer Modern Math",)
 
 #let ink = rgb("#111111")
-#let gray-text = rgb("#555555")
-#let gray-rule = rgb("#B8BCC2")
-#let gray-fill = rgb("#F4F5F7")
-#let gray-fill-strong = rgb("#E6E8EC")
-#let lineno-color = rgb("#9AA0A6")
+#let gray-text = rgb("#5A5A5A")
+#let gray-light = rgb("#B4B4B4")
+#let gray-rule = rgb("#BFC3C8")
+#let gray-fill = rgb("#F5F5F3")
+#let gray-fill-strong = rgb("#EAEAE6")
+#let lineno-color = rgb("#A0A0A0")
 
 #let size-body = 10pt
 #let size-code = 8.4pt
-#let size-small = 8.5pt
+#let size-small = 8.6pt
 
 // 章节数，用于把拇指索引在外侧边缘上均匀排开；增删章节时同步修改。
 #let tab-count = 18
@@ -44,7 +48,7 @@
   if chapter == none { return none }
   let secs = query(heading.where(level: 2)).filter(h => {
     let p = h.location().page()
-    p <= here-page and h.location().position().y >= 0pt and p >= chapter.location().page()
+    p <= here-page and p >= chapter.location().page()
   })
   if secs.len() == 0 { none } else { secs.last() }
 }
@@ -61,66 +65,72 @@
   if chapter == none or chapter.numbering == none { return }
   let idx = counter(heading).at(chapter.location()).first()
   let odd = calc.odd(here().page())
-  let margin-y = 22mm
-  let avail = 297mm - 2 * margin-y
-  let h = avail / tab-count
-  let w = 9mm
-  let dy = margin-y + (idx - 1) * h
+  let margin-y = 24mm
+  let h = (297mm - 2 * margin-y) / tab-count
   let tab = box(
-    width: w,
-    height: h - 1.2mm,
+    width: 8mm,
+    height: h - 1.6mm,
     fill: ink,
-    radius: if odd { (left: 1.6mm) } else { (right: 1.6mm) },
-    align(center + horizon, text(font: font-sans, size: 9pt, weight: "bold", fill: white, str(idx))),
+    radius: if odd { (left: 1.2mm) } else { (right: 1.2mm) },
+    align(center + horizon, text(font: font-serif, size: 9.5pt, fill: white, str(idx))),
   )
-  if odd {
-    place(top + right, dx: 0mm, dy: dy, tab)
-  } else {
-    place(top + left, dx: 0mm, dy: dy, tab)
-  }
+  let dy = margin-y + (idx - 1) * h
+  if odd { place(top + right, dy: dy, tab) } else { place(top + left, dy: dy, tab) }
 }
 
 // ---------- 代码块 ----------
 
-// 带行号的代码块。title 显示在左上角（通常是文件名或模板前缀），note 显示在右上角（通常是复杂度）。
-#let code-block(it, title: none, note: none) = {
+// 带行号的代码块。
+// prefix：作者 VSCode 模板的补全前缀，显示为左上角黑底白字的等宽标签，与编辑器里输入的前缀一致；
+// title：模板名称或文件名，紧跟在标签之后；note：右上角的补充说明，通常是复杂度。
+#let code-block(it, prefix: none, title: none, note: none) = {
   let lines = it.lines
-  let digits = str(lines.len()).len()
-  let header = if title != none or note != none {
+  let header = if prefix != none or title != none or note != none {
     block(
       width: 100%,
-      fill: gray-fill-strong,
-      inset: (x: 7pt, y: 3.6pt),
+      inset: (x: 7pt, top: 4.5pt, bottom: 4pt),
       below: 0pt,
-      text(font: font-sans, size: 7.8pt, fill: ink)[
-        #if title != none { strong(title) }
+      stroke: (bottom: 0.4pt + gray-rule),
+      text(size: 8.6pt, fill: ink)[
+        #if prefix != none {
+          box(
+            fill: ink,
+            inset: (x: 3.2pt, y: 1.3pt),
+            outset: (y: 0.6pt),
+            radius: 1pt,
+            text(font: font-mono, size: 7.6pt, weight: "bold", fill: white, ligatures: false, prefix),
+          )
+          h(6pt)
+        }
+        #if title != none { text(font: font-display, title) }
         #h(1fr)
-        #if note != none { text(fill: gray-text, note) }
+        #if note != none { text(fill: gray-text, size: 8pt, note) }
       ],
     )
   }
   block(
     width: 100%,
-    stroke: 0.6pt + gray-rule,
-    radius: 2.5pt,
+    stroke: 0.5pt + gray-rule,
+    radius: 2pt,
     clip: true,
     breakable: true,
-    above: 0.9em,
-    below: 0.9em,
+    fill: gray-fill,
+    above: 1em,
+    below: 1em,
     {
       header
       block(
         width: 100%,
-        fill: gray-fill,
         inset: (x: 6pt, y: 5pt),
         above: 0pt,
         grid(
           columns: (auto, 1fr),
-          column-gutter: 7pt,
+          column-gutter: 8pt,
           row-gutter: 0.42em,
           ..lines
             .map(l => (
               align(right, text(fill: lineno-color, size: size-code - 1pt, str(l.number))),
+              // 超长行折行时缩进，避免与下一行代码混淆。
               par(hanging-indent: 2em, l.body),
             ))
             .flatten()
@@ -131,137 +141,174 @@
 }
 
 // 从 /code 读入 C++ 文件并排版。path 以仓库根为起点，例如 "/code/ds/bit.cpp"。
-#let code-file(path, title: auto, note: none, lang: "cpp") = {
+// 来自作者模板的代码传 prefix（如 "bit"）；title 省略时显示文件名。
+#let code-file(path, prefix: none, title: auto, note: none, lang: "cpp") = {
   let src = read(path).trim(at: end)
   let name = if title == auto { path.split("/").last() } else { title }
   // raw 的 lines 字段只在 show 规则里可用，所以借一个局部 show 规则把标题传进去。
-  show raw.where(block: true): it => code-block(it, title: name, note: note)
+  show raw.where(block: true): it => code-block(it, prefix: prefix, title: name, note: note)
   raw(src, lang: lang, block: true)
 }
 
 // ---------- 提示框 ----------
 
-// 统一的侧栏提示框：左侧粗竖线 + 标签。黑白打印下靠线宽与标签样式区分类型。
-#let callout(label, body, bar: 1.2pt, tag-inverse: false) = block(
+// 统一的侧栏提示框：左侧竖线 + 小标宋标签。黑白打印下靠线宽、底色与标签样式区分类型。
+#let callout(label, body, bar: 0.8pt, strong-tag: false) = block(
   width: 100%,
-  inset: (left: 9pt, right: 6pt, y: 5pt),
+  inset: (left: 10pt, right: 6pt, y: 5.5pt),
   stroke: (left: bar + ink),
-  fill: if tag-inverse { gray-fill } else { none },
-  above: 0.9em,
-  below: 0.9em,
+  fill: if strong-tag { gray-fill } else { none },
+  above: 1em,
+  below: 1em,
   breakable: true,
   {
-    let tag = if tag-inverse {
-      box(fill: ink, inset: (x: 3pt, y: 1.5pt), radius: 1pt, text(fill: white, weight: "bold", label))
+    let tag = if strong-tag {
+      box(
+        fill: ink,
+        inset: (x: 3.5pt, y: 1.6pt),
+        outset: (y: 0.4pt),
+        radius: 1pt,
+        text(font: font-display, size: size-small, fill: white, label),
+      )
     } else {
-      text(weight: "bold", label)
+      text(font: font-display, size: size-small + 0.4pt, label)
     }
-    text(font: font-sans, size: size-small, tag)
-    h(0.6em)
+    tag
+    h(0.7em)
     body
   },
 )
 
 #let tip(body) = callout("提示", body)
-#let warn(body) = callout("易错", body, bar: 2.4pt, tag-inverse: true)
+#let warn(body) = callout("易错", body, bar: 1.8pt, strong-tag: true)
 #let usage(body) = callout("用法", body)
 #let idea(body) = callout("思路", body)
 
 // 复杂度标记：正文里写 #cx[$O(n log n)$]。
 #let cx(body) = box(
-  stroke: 0.5pt + gray-rule,
+  stroke: 0.45pt + gray-text,
   inset: (x: 3pt, y: 1.5pt),
   outset: (y: 1pt),
   radius: 1.5pt,
-  text(font: font-sans, size: 8pt, body),
+  text(size: 8.6pt, body),
 )
 
 // ---------- 表格 ----------
 
 // 三线表。header 为表头数组，其余为单元格。用于函数手册、复杂度对照等。
-#let ftable(columns: auto, header: (), ..cells) = {
-  let n = if type(columns) == array { columns.len() } else { header.len() }
-  table(
-    columns: columns,
-    stroke: none,
-    inset: (x: 5pt, y: 4pt),
-    align: left + horizon,
-    table.hline(stroke: 1pt + ink),
-    table.header(..header.map(h => text(font: font-sans, weight: "bold", size: size-small, h))),
-    table.hline(stroke: 0.5pt + ink),
-    ..cells,
-    table.hline(stroke: 1pt + ink),
-  )
+#let ftable(columns: auto, header: (), ..cells) = table(
+  columns: columns,
+  stroke: none,
+  inset: (x: 5pt, y: 4.2pt),
+  align: left + horizon,
+  table.hline(stroke: 0.9pt + ink),
+  table.header(..header.map(h => text(font: font-display, size: size-small + 0.4pt, h))),
+  table.hline(stroke: 0.45pt + ink),
+  ..cells,
+  table.hline(stroke: 0.9pt + ink),
+)
+
+// ---------- 章首 ----------
+
+// 章首页：右上角大号章序数字，「第某章」字样，小标宋章名，细短线，再列出本章各节及页码。
+#let chapter-opener(it) = {
+  pagebreak(weak: true)
+  let loc = it.location()
+  let numbered = it.numbering != none
+  v(4mm)
+  if numbered {
+    let n = counter(heading).at(loc).first()
+    grid(
+      columns: (1fr, auto),
+      align: (left + bottom, right + bottom),
+      text(font: font-kai, size: 12pt, fill: gray-text, tracking: 0.25em)[第#numbering("一", n)章],
+      text(font: font-serif, size: 64pt, fill: gray-light, str(n)),
+    )
+    v(1mm)
+  }
+  block(below: 4mm, text(font: font-display, size: 26pt, tracking: 0.04em, it.body))
+  line(length: 28mm, stroke: 0.9pt + ink)
+  v(5mm)
+  // 本章小节目录：两栏排列，便于翻到章首后直接定位。
+  context {
+    let nexts = query(heading.where(level: 1).after(loc)).filter(h => h.location() != loc)
+    let sel = selector(heading.where(level: 2)).after(loc)
+    if nexts.len() > 0 { sel = sel.before(nexts.first().location()) }
+    if query(sel).len() == 0 { return }
+    set text(size: 9pt)
+    show outline.entry: e => link(e.element.location(), grid(
+      columns: (2.4em, 1fr, auto),
+      text(fill: gray-text, e.prefix()),
+      [#e.body()#box(width: 1fr, inset: (x: 3pt), repeat(text(fill: gray-light)[.], gap: 2pt))],
+      e.page(),
+    ))
+    block(
+      inset: (y: 3mm),
+      stroke: (top: 0.4pt + gray-rule, bottom: 0.4pt + gray-rule),
+      columns(2, gutter: 9mm, outline(title: none, target: sel)),
+    )
+  }
+  v(6mm)
 }
 
 // ---------- 全书设置 ----------
 
-#let book(title: "", subtitle: "", body) = {
+#let book(title: "", body) = {
   set document(title: title)
   set text(font: font-serif, size: size-body, fill: ink, lang: "zh", region: "cn")
-  set par(justify: true, leading: 0.78em, spacing: 1.1em, first-line-indent: 0em)
+  set par(justify: true, leading: 0.85em, spacing: 1.15em, first-line-indent: 0em)
   show math.equation: set text(font: font-math)
+  // 中文粗体用思源宋体 Heavy；本机思源宋体只有 250 / 500 / 900 三个字重。
+  show strong: set text(weight: 900)
 
   set page(
     paper: "a4",
-    margin: (inside: 22mm, outside: 17mm, top: 20mm, bottom: 18mm),
+    margin: (inside: 22mm, outside: 18mm, top: 21mm, bottom: 19mm),
     header: context {
       if is-chapter-start() { return }
       let chapter = current-chapter()
       if chapter == none { return }
       let section = current-section()
       let odd = calc.odd(here().page())
+      set text(font: font-kai, size: 8.8pt, fill: gray-text)
       let num = if chapter.numbering != none { counter(heading).at(chapter.location()).first() }
-      let left-part = text(font: font-sans, size: 8pt, fill: gray-text)[
-        #if num != none [第 #num 章 #h(0.4em)]#chapter.body
-      ]
-      let right-part = if section != none {
-        text(font: font-sans, size: 8pt, fill: gray-text, section.body)
-      }
+      let chap = [#if num != none [第#numbering("一", num)章#h(0.8em)]#chapter.body]
+      let sec = if section != none { section.body }
       set block(spacing: 0pt)
-      if odd {
-        grid(columns: (1fr, auto), right-part, left-part)
-      } else {
-        grid(columns: (auto, 1fr), left-part, align(right, right-part))
-      }
-      v(3pt)
-      line(length: 100%, stroke: 0.4pt + gray-rule)
+      if odd { grid(columns: (1fr, auto), sec, chap) } else { grid(columns: (auto, 1fr), chap, align(right, sec)) }
+      v(3.5pt)
+      line(length: 100%, stroke: 0.35pt + gray-rule)
     },
     footer: context {
-      let odd = calc.odd(here().page())
-      let n = text(font: font-sans, size: 8.5pt, counter(page).display())
-      if odd { align(right, n) } else { align(left, n) }
+      let n = text(font: font-serif, size: 9pt, counter(page).display())
+      if calc.odd(here().page()) { align(right, n) } else { align(left, n) }
     },
     background: thumb-tab(),
   )
 
-  // 标题
+  // 标题：小标宋，编号用 Libertinus 数字并略淡。
   set heading(numbering: "1.1.1")
-  show heading: set text(font: font-sans, weight: "bold")
-  show heading.where(level: 1): it => {
-    pagebreak(weak: true)
-    v(6mm)
-    if it.numbering != none {
-      text(size: 10pt, fill: gray-text, weight: "regular")[第 #counter(heading).display("1") 章]
-      v(-1mm)
-    }
-    block(text(size: 22pt, it.body), below: 3mm)
-    line(length: 100%, stroke: 1.2pt + ink)
-    v(5mm)
-  }
+  show heading: set text(font: font-display, weight: "regular")
+  show heading.where(level: 1): chapter-opener
   show heading.where(level: 2): it => {
-    v(4mm, weak: true)
-    block(sticky: true, below: 3mm, text(size: 13.5pt)[
-      #if it.numbering != none [#counter(heading).display() #h(0.5em)]#it.body
+    v(5mm, weak: true)
+    block(sticky: true, below: 3.2mm, text(size: 14pt)[
+      #if it.numbering != none {
+        text(font: font-serif, fill: gray-text, counter(heading).display())
+        h(0.7em)
+      }#it.body
     ])
   }
   show heading.where(level: 3): it => {
-    v(2.5mm, weak: true)
-    block(sticky: true, below: 2.2mm, text(size: 11pt)[
-      #if it.numbering != none [#counter(heading).display() #h(0.4em)]#it.body
+    v(3mm, weak: true)
+    block(sticky: true, below: 2.4mm, text(size: 11.2pt)[
+      #if it.numbering != none {
+        text(font: font-serif, fill: gray-text, counter(heading).display())
+        h(0.6em)
+      }#it.body
     ])
   }
-  show heading.where(level: 4): it => block(sticky: true, above: 1.1em, below: 0.7em, text(size: 10pt, it.body))
+  show heading.where(level: 4): it => block(sticky: true, above: 1.2em, below: 0.7em, text(size: 10.2pt, it.body))
 
   // 代码：块级代码统一走 code-block；行内代码浅灰底。
   set raw(theme: "print-light.tmTheme", tab-size: 4)
@@ -269,39 +316,49 @@
   show raw: set text(font: font-mono, size: size-code, ligatures: false, features: (calt: 0))
   show raw.where(block: true): it => code-block(it)
   show raw.where(block: false): it => box(
-    fill: gray-fill,
+    fill: gray-fill-strong,
     inset: (x: 2pt),
     outset: (y: 2pt),
     radius: 1.5pt,
-    text(size: 9pt, it),
+    text(size: 8.8pt, it),
   )
 
   // 列表与表格
-  set list(indent: 0.6em, body-indent: 0.5em, marker: ([•], [◦]))
-  set enum(indent: 0.6em, body-indent: 0.5em)
+  set list(indent: 0.6em, body-indent: 0.55em, marker: (text(size: 0.8em)[■], [–]))
+  set enum(indent: 0.6em, body-indent: 0.55em)
   show table: set text(size: 9pt)
-  show table: set par(justify: false)
+  show table: set par(justify: false, leading: 0.7em)
 
-  // 目录
+  // 全书目录
   show outline.entry.where(level: 1): it => {
-    v(0.7em, weak: true)
-    text(font: font-sans, weight: "bold", it)
+    v(1.1em, weak: true)
+    link(it.element.location(), text(font: font-display, size: 11pt)[
+      #box(width: 2.2em, text(font: font-serif, it.prefix()))#it.body()#h(1fr)#text(font: font-serif, it.page())
+    ])
   }
   set outline(indent: auto)
 
   body
 }
 
-// 封面：简洁的大标题，不占用彩色。
-#let cover(title: "", subtitle: "", note: "") = page(header: none, footer: none, background: none, {
-  v(1fr)
-  line(length: 100%, stroke: 2pt + ink)
-  v(6mm)
-  text(font: font-sans, size: 30pt, weight: "bold", title)
-  v(3mm)
-  text(font: font-sans, size: 13pt, fill: gray-text, subtitle)
-  v(6mm)
-  line(length: 100%, stroke: 0.6pt + ink)
-  v(2fr)
-  text(font: font-sans, size: 9pt, fill: gray-text, note)
-})
+// 封面：居中、留白、细线，不用彩色。
+#let cover(title: "", subtitle: "", latin: "", note: "") = page(
+  header: none,
+  footer: none,
+  background: none,
+  margin: (x: 25mm, y: 30mm),
+  align(center, {
+    v(1fr)
+    text(font: font-serif, size: 10pt, tracking: 0.3em, fill: gray-text, upper(latin))
+    v(7mm)
+    line(length: 60%, stroke: 0.5pt + ink)
+    v(10mm)
+    text(font: font-display, size: 38pt, tracking: 0.12em, title)
+    v(8mm)
+    text(font: font-kai, size: 13pt, fill: gray-text, subtitle)
+    v(10mm)
+    line(length: 60%, stroke: 0.5pt + ink)
+    v(2fr)
+    text(font: font-kai, size: 10pt, fill: gray-text, note)
+  }),
+)
