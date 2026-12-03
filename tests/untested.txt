@@ -1,0 +1,7 @@
+code/template/acm.cpp  比赛主程序骨架，题目逻辑在 solve 中填写。
+code/template/brute.cpp  对拍暴力程序骨架，题目逻辑由使用者填写。
+code/template/fori.cpp  函数体内的计数循环片段，须先给定上界。
+code/template/fors.cpp  函数体内的范围循环片段，须先给定容器。
+code/template/gen.cpp  对拍生成器骨架，数据格式与取值范围随题目而改。
+code/template/stress.bat  需在 cmd 中用正确与故意错误的程序分别手工验证。
+code/template/stress.sh  需在 Bash 中用正确与故意错误的程序分别手工验证。
