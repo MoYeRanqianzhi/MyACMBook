@@ -154,7 +154,7 @@ Compare-Object (Get-Content a.out) (Get-Content a.ans)
   [Linux Bash], [`134`（`SIGABRT`）], [程序主动中止，例如断言失败。],
 )
 cmd 或 PowerShell 有时把 Windows 状态打印成负的有符号整数；按十六进制看是同一个 32 位状态。
-Linux Bash 的信号退出状态通常是 $128 + "信号编号"$，程序也可能主动返回相同整数。
+Linux Bash 遇到信号终止时，退出状态通常是信号编号加 128；程序也可能主动返回相同整数。
 
 ```bash
 time ./a < a.in
