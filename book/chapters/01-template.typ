@@ -1,30 +1,51 @@
 #import "../theme/theme.typ": *
 
+// 给手写的代码块加标题栏。终端命令每块只放一条，标题写明终端和用途，抄的时候不用再分辨第几行是哪条。
+#let titled-code(title, body) = {
+  show raw.where(block: true): it => code-block(it, title: title)
+  body
+}
+
 = 比赛模板
 
 == 一行编译运行 <sec:oneline>
 
-把源码 `a.cpp`、样例输入 `a.in` 和样例答案 `a.ans` 放在同一个目录。每种终端给两条命令：第一条编译、运行，
-再和答案比对；第二条编译、运行后只显示输出。每条命令都要在终端里输成一行（书上因排版折行的也一样），
-之后按上方向键就能调出来重跑。
+把源码 `a.cpp`、样例输入 `a.in` 和样例答案 `a.ans` 放在同一个目录，按所用终端选一条命令。
+每条命令都是一整行，书上因排版折行的也要在终端里输成一行；之后按上方向键就能调出来重跑。
 
-Linux Bash：
+#titled-code[Linux Bash：编译、运行，并和答案比对][
 ```bash
 g++ -std=c++20 -O2 -Wall -Wextra a.cpp -o a && ./a <a.in >a.out && diff -Zqs a.out a.ans
+```
+]
+
+#titled-code[Linux Bash：编译、运行，只显示输出][
+```bash
 g++ -std=c++20 -O2 -Wall -Wextra a.cpp -o a && ./a <a.in >a.out && cat a.out
 ```
+]
 
-Windows cmd：
+#titled-code[Windows cmd：编译、运行，并和答案比对][
 ```bat
 g++ -std=c++20 -O2 -Wall -Wextra a.cpp -o a.exe&& a.exe<a.in>a.out&& fc /w a.out a.ans
+```
+]
+
+#titled-code[Windows cmd：编译、运行，只显示输出][
+```bat
 g++ -std=c++20 -O2 -Wall -Wextra a.cpp -o a.exe&& a.exe<a.in>a.out&& type a.out
 ```
+]
 
-Windows PowerShell（5.1 和 7 都适用）借 cmd 执行，因为 PowerShell 不支持 `<`：
+Windows PowerShell 没有对应的一行命令，因为它不支持用 `<` 从文件读入。要用文件输入时，先输入 `cmd`
+回车切换到 cmd，再用上面 cmd 的命令，用完输入 `exit` 回到 PowerShell。只想编译后直接运行、手动输入数据，
+可以用下面这条（5.1 和 7 都适用，编译失败时不会运行旧的 `a.exe`）：
+
+#titled-code[Windows PowerShell：编译、运行，手动输入][
 ```powershell
-cmd /c "g++ -std=c++20 -O2 -Wall -Wextra a.cpp -o a.exe&& a.exe<a.in>a.out&& fc /w a.out a.ans"
-cmd /c "g++ -std=c++20 -O2 -Wall -Wextra a.cpp -o a.exe&& a.exe<a.in>a.out&& type a.out"
+g++ -std=c++20 -O2 -Wall -Wextra a.cpp -o a.exe; if ($?) { .\a.exe }
 ```
+]
 
 `&&` 表示前一步成功才执行下一步，所以编译出错或程序崩溃时都不会进入比对：编译出错会看到编译器的报错，
 程序崩溃则什么也不输出，这时按 @sec:exit-status 查看退出状态。
@@ -44,7 +65,7 @@ cmd /c "g++ -std=c++20 -O2 -Wall -Wextra a.cpp -o a.exe&& a.exe<a.in>a.out&& typ
   不要被后面的数据覆盖。
 ]
 
-Linux Bash：
+#titled-code[Linux Bash：开赛检查，逐行执行][
 ```bash
 mkdir contest
 cd contest
@@ -53,8 +74,9 @@ g++ -std=c++20 -O2 -Wall main.cpp -o a
 ./a
 ./a < in.txt
 ```
+]
 
-Windows cmd：
+#titled-code[Windows cmd：开赛检查，逐行执行][
 ```bat
 mkdir contest
 cd contest
@@ -63,6 +85,7 @@ g++ -std=c++20 -O2 -Wall main.cpp -o a.exe
 a.exe
 a.exe < in.txt
 ```
+]
 
 PowerShell 中运行当前目录下的程序要写 `.\a.exe`。不用文件、在终端里手动输入时，输完要告诉程序「输入结束」：
 Linux 在新的一行按 Ctrl+D；Windows 在新的一行按 Ctrl+Z，再按回车。Ctrl+C 是强行终止程序，不是结束输入。
@@ -109,18 +132,34 @@ Linux 在新的一行按 Ctrl+D；Windows 在新的一行按 Ctrl+Z，再按回�
 )
 表中数值在 MinGW g++ 14.1.0 上实测。较老的编译器对当时尚未定稿的标准，可能给出别的数值。
 
-日常编译用下面的命令，第一行用于 Linux，第二行用于 Windows（cmd 和 PowerShell 写法相同）：
+日常编译用下面的命令。Windows 上 cmd 和 PowerShell 写法相同。
+
+#titled-code[Linux：日常编译][
 ```sh
 g++ -std=c++20 -O2 -Wall -Wextra main.cpp -o a
+```
+]
+
+#titled-code[Windows：日常编译][
+```sh
 g++ -std=c++20 -O2 -Wall -Wextra main.cpp -o a.exe
 ```
+]
 
-程序崩溃时，先找一组能复现的小输入，再用下面的命令重新编译运行。Linux 用第一行，越界等错误会直接报告出错的位置；
-Windows 用第二行，它只能查出 STL 容器的越界，查不出普通数组的越界。
+程序崩溃时，先找一组能复现的小输入，再用下面的命令重新编译运行。Linux 上越界等错误会直接报告出错的位置；
+Windows 上只能查出 STL 容器的越界，查不出普通数组的越界。
+
+#titled-code[Linux：查错编译][
 ```sh
 g++ -std=c++20 -O0 -g -DLOCAL -fsanitize=address,undefined main.cpp -o a
+```
+]
+
+#titled-code[Windows：查错编译][
+```sh
 g++ -std=c++20 -O0 -g -DLOCAL -D_GLIBCXX_DEBUG main.cpp -o a.exe
 ```
+]
 
 #block(breakable: false)[
 === 运行与重定向
@@ -201,12 +240,18 @@ cmd 和 PowerShell 有时把 Windows 的状态码显示成负数，换成十六�
 退出状态是 128 加信号编号。
 
 测运行时间：
+
+#titled-code[Linux Bash：计时][
 ```bash
 time ./a < a.in
 ```
+]
+
+#titled-code[Windows PowerShell：计时][
 ```powershell
 Measure-Command { cmd /c "a.exe < a.in > a.out" }
 ```
+]
 Bash 看 `real` 一行；PowerShell 看 `TotalMilliseconds`，其中包含启动 cmd 的时间。计时要用接近数据上限的输入
 文件，不要手动输入。
 

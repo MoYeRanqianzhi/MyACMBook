@@ -133,18 +133,23 @@
         width: 100%,
         inset: (x: 6pt, y: 5pt),
         above: 0pt,
-        grid(
-          columns: (auto, 1fr),
-          column-gutter: 8pt,
-          row-gutter: 0.42em,
-          ..lines
-            .map(l => (
-              align(right, text(fill: lineno-color, size: size-code - 1pt, str(l.number))),
-              // 超长行折行时缩进，避免与下一行代码混淆。
-              par(hanging-indent: 2em, l.body),
-            ))
-            .flatten()
-        ),
+        // 只有一行时不标行号：单条命令前的「1」没有信息，反而容易被当成命令的一部分抄进去。
+        if lines.len() == 1 {
+          par(hanging-indent: 2em, lines.first().body)
+        } else {
+          grid(
+            columns: (auto, 1fr),
+            column-gutter: 8pt,
+            row-gutter: 0.42em,
+            ..lines
+              .map(l => (
+                align(right, text(fill: lineno-color, size: size-code - 1pt, str(l.number))),
+                // 超长行折行时缩进，避免与下一行代码混淆。
+                par(hanging-indent: 2em, l.body),
+              ))
+              .flatten()
+          )
+        },
       )
     },
   )
