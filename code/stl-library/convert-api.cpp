@@ -1,4 +1,4 @@
-// 整串须由可选的正负号和十进制数字组成；不接受空白、后缀或溢出。
+// 整个串必须由可选的正负号和十进制数字组成；有空白、多余后缀或溢出时返回 nullopt。
 optional<ll> parseDecimal(const string& s) {
     if (s.empty() || isspace((unsigned char)s.front())) return nullopt;
     size_t pos;

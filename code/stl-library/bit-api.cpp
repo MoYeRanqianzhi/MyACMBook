@@ -1,4 +1,4 @@
-// 按从低到高的顺序返回所有值为 1 的位的下标。0 的结果为空。
+// 从低位到高位，依次返回 mask 中每个 1 所在的位的下标。mask 为 0 时返回空数组。
 vector<int> setBits(ull mask) {
     vector<int> pos;
     while (mask) {

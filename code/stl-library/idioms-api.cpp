@@ -7,12 +7,12 @@ vector<int> ranks(const vector<int>& a) {
     for (int x : a) ans.push_back(lower_bound(all(v), x) - v.begin());
     return ans;
 }
-// 已排序的 v 中，[lo, hi] 内共有几项？不算 hi + 1，避免溢出。
+// 有序数组 v 中落在 [lo, hi] 内的个数。用 upper_bound 查 hi，不去查 hi + 1，免得溢出。
 int rangeCount(const vector<int>& v, int lo, int hi) {
     if (lo > hi) return 0;
     return upper_bound(all(v), hi) - lower_bound(all(v), lo);
 }
-// 升序是第一种排列，先处理再求下一种。空序列也有一种排列。
+// 按字典序从小到大枚举 a 的所有不同排列，每种调用一次 visit。先排序才能从第一种开始。
 void permutations(vector<int> a, auto visit) {
     sort(all(a));
     do { visit(a); } while (next_permutation(all(a)));

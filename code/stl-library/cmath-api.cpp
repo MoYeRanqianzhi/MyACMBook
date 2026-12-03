@@ -1,4 +1,4 @@
-// 非负整数 n 的平方根向下取整。只用浮点数给出起点，再按整数校正。
+// 非负整数 n 的平方根向下取整。先用浮点 sqrt 估一个近似值，再用整数运算修正误差。
 ll floorRoot(ll n) {
     ll r = ll(sqrt((long double)n));
     while (r + 1 <= n / (r + 1)) ++r;
