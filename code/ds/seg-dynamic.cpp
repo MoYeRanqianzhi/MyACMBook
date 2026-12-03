@@ -1,7 +1,7 @@
 struct DynamicSum {
     struct Node { int left = 0, right = 0; ll sum = 0; };
     ll lo, hi;
-    vector<Node> t;  // 0 是未开点的零区间，1 是根。
+    vector<Node> t;  // 编号 0 表示不存在的子树（全为 0），编号 1 是根。
     DynamicSum(ll lo, ll hi) : lo(lo), hi(hi), t(2) {}
     int add(int p, ll l, ll r, ll x, ll v) {
         if (p == 0) {
@@ -11,7 +11,7 @@ struct DynamicSum {
         t[p].sum += v;
         if (l != r) {
             ll m = l + (r - l) / 2;
-            // 扩容可能移动节点，递归时只保留编号，不能保留引用。
+            // 新建结点可能让 vector 扩容、移动已有结点，所以只保存编号，不保存引用。
             if (x <= m) t[p].left = add(t[p].left, l, m, x, v);
             else t[p].right = add(t[p].right, m + 1, r, x, v);
         }

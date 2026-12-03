@@ -4,7 +4,7 @@ struct RollbackDSU {
         iota(p.begin(), p.end(), 0);
     }
     int find(int x) const {
-        // 不能压缩路径：每次成功合并只记录一个被挂接的根。
+        // 不能压缩路径：回滚只恢复合并时改动的那一个父指针。
         while (x != p[x]) x = p[x];
         return x;
     }
@@ -22,7 +22,7 @@ struct RollbackDSU {
         while ((int)history.size() > time) {
             int v = history.back();
             history.pop_back();
-            // 后来的合并已经撤销，现在 p[v] 是当时接收 v 的根。
+            // 比它晚的合并都已撤销，此时 p[v] 就是合并时 v 被挂到的根。
             siz[p[v]] -= siz[v];
             p[v] = v;
         }

@@ -1,4 +1,4 @@
-// 先放 BIT 模板。B1 维护差分 d，B2 维护 (i - 1) * d[i]。
+// 需要先抄上 BIT 模板。b1 存差分 d[i]，b2 存 (i - 1) * d[i]。
 struct RangeAddSum {
     BIT<ll> b1, b2;
     RangeAddSum(int n) : b1(n), b2(n) {}
@@ -8,7 +8,7 @@ struct RangeAddSum {
             b2.add(i, v * (i - 1));
         }
     }
-    void add(int l, int r, ll v) {  // 下标从 1 开始，区间 [l, r]
+    void add(int l, int r, ll v) {  // 下标从 1 开始，闭区间 [l, r]
         addDelta(l, v);
         addDelta(r + 1, -v);
     }

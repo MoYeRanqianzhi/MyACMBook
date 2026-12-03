@@ -3,7 +3,7 @@ struct BIT2D {
     vector<vector<ll>> t;
     BIT2D(int n, int m) : n(n), m(m), t(n + 1, vector<ll>(m + 1)) {}
     void add(int x, int y, ll v) {
-        // 两个维度各自沿包含该点的块向上走。
+        // 行、列两个方向分别更新所有包含该点的段。
         for (int i = x; i <= n; i += i & -i)
             for (int j = y; j <= m; j += j & -j) t[i][j] += v;
     }

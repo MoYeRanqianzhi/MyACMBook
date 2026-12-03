@@ -4,12 +4,12 @@ struct RunningMedian {
     void add(ll x) {
         if (lo.empty() || x <= lo.top()) lo.push(x);
         else hi.push(x);
-        // 左半边比右半边至多多一个元素，且左半边不比右半边短。
+        // lo 的元素个数等于 hi，或比 hi 多一个。
         if (lo.size() > hi.size() + 1) hi.push(lo.top()), lo.pop();
         if (lo.size() < hi.size()) lo.push(hi.top()), hi.pop();
     }
     optional<ll> median() const {
         if (lo.empty()) return nullopt;
-        return lo.top();  // 偶数个时取靠小的那个，不求平均。
+        return lo.top();  // 元素个数为偶数时返回较小的中位数，不求平均。
     }
 };

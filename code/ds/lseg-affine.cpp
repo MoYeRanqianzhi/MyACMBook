@@ -1,7 +1,7 @@
 struct Tag {
     ll mul = 1, add = 0;
     void apply(const Tag& t) {
-        // 先做已有操作，再做 t；加数也要乘上 t.mul。
+        // 先做原有的变换，再做 t：原有的加数也要乘上 t.mul。
         add = (add * t.mul + t.add) % MOD;
         mul = mul * t.mul % MOD;
     }

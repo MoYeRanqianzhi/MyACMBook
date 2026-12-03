@@ -1,6 +1,6 @@
 struct Tag {
     ll value = 0;
-    bool set = false;  // 赋值为零也必须能与空标记区分。
+    bool set = false;  // 用 has 区分「赋值为 0」和「没有赋值标记」。
     void apply(const Tag& t) { if (t.set) *this = t; }
 };
 struct Info {

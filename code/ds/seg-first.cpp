@@ -10,7 +10,7 @@ struct FirstGE {
         mx[p] = max(mx[p * 2], mx[p * 2 + 1]);
     }
     int first(int p, int l, int r, int ql, int qr, ll x) const {
-        // 不相交或区间内连最大值都不够，无需再往下找。
+        // 与查询区间不相交，或段内最大值小于 x，这一段里没有答案。
         if (qr < l || r < ql || mx[p] < x) return -1;
         if (l == r) return l;
         int m = l + (r - l) / 2;

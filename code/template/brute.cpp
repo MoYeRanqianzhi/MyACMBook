@@ -7,7 +7,7 @@ int main() {
     cin >> n;
     vector<ll> a(n);
     for (auto& x : a) cin >> x;
-    // 这里以求和为例，换成题目的暴力算法。
+    // 示例：求和。换题时改成该题的暴力解法。
     cout << accumulate(a.begin(), a.end(), 0LL) << '\n';
     return 0;
 }
