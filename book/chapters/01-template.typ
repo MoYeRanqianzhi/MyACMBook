@@ -1,11 +1,5 @@
 #import "../theme/theme.typ": *
 
-// 给手写的代码块加标题栏。终端命令每块只放一条，标题写明终端和用途，抄的时候不用再分辨第几行是哪条。
-#let titled-code(title, body) = {
-  show raw.where(block: true): it => code-block(it, title: title)
-  body
-}
-
 = 比赛模板
 
 == 一行编译运行 <sec:oneline>

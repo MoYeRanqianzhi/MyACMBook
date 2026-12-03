@@ -165,6 +165,13 @@
   raw(src, lang: lang, block: true)
 }
 
+// 给手写的代码块加标题栏：#titled-code[Linux Bash：编译运行][```bash ...```]。
+// 终端命令每块只放一条，标题写明终端和用途，抄的时候不用再分辨第几行是哪条。
+#let titled-code(title, body) = {
+  show raw.where(block: true): it => code-block(it, title: title)
+  body
+}
+
 // ---------- 提示框 ----------
 
 // 统一的侧栏提示框：左侧竖线 + 小标宋标签。黑白打印下靠线宽、底色与标签样式区分类型。
