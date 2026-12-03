@@ -23,12 +23,17 @@ bool isPrime(u64 n) {
     }
     return true;
 }
+// 两个余数相加也可能超出 64 位，先比较到模数的距离。
+u64 rhoStep(u64 v, u64 c, u64 n) {
+    u64 r = mulMod(v, v, n);
+    return r >= n - c ? r - (n - c) : r + c;
+}
 u64 pollard(u64 n) {  // 返回合数 n 的一个非平凡因子
     static mt19937_64 rng(chrono::steady_clock::now().time_since_epoch().count());
     if (n % 2 == 0) return 2;
     while (true) {
         u64 x = rng() % n, y = x, c = rng() % (n - 1) + 1, d = 1;
-        auto f = [&](u64 v) { return (mulMod(v, v, n) + c) % n; };
+        auto f = [&](u64 v) { return rhoStep(v, c, n); };
         while (d == 1) {
             u64 q = 1, xs = x, ys = y;
             for (int i = 0; i < 64; i++)

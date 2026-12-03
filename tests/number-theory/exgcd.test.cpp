@@ -5,6 +5,10 @@ mt19937_64 rng(20251030);
 ll rnd(ll l, ll r) { return uniform_int_distribution<ll>(l, r)(rng); }
 
 int main() {
+    assert(invMod(LLONG_MAX - 1, LLONG_MAX) == LLONG_MAX - 1);
+    auto single = crt({LLONG_MAX - 1}, {LLONG_MAX});
+    assert(single.first == LLONG_MAX - 1 && single.second == LLONG_MAX);
+    assert(crt({1, LLONG_MIN}, {3, 5}).first == 7);
     for (int r = 0; r < 200 * 5; r++) {
         ll a = rnd(0, 1e12), b = rnd(0, 1e12), x, y;
         if (r == 0) a = LLONG_MAX, b = 0;
