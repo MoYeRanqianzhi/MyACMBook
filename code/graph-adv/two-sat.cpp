@@ -9,7 +9,8 @@ struct TwoSat {
         for (int i=0; i<sz(value); ++i) {
             int f=s.comp[2*i], t=s.comp[2*i+1];
             if (t==f) return nullopt;
-            value[i]=t<f;  // 此 SCC 的编号按出栈顺序，汇点在前
+            // SCC 按出栈顺序编号，拓扑序越靠后的分量编号越小；取编号小的文字为真。
+            value[i]=t<f;
         }
         return value;
     }

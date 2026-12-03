@@ -22,7 +22,7 @@ ll distancePairs(const vector<vector<int>>& g,int k) {
                 if (d<k) for (int w : g[u]) if (!dead[w] && w!=p)
                     a.push_back({w,u,d+1});
             }
-            // 查完这棵子树再登记，不把它内部的点对误算为经过重心。
+            // 整棵子树都查完再登记，否则同一棵子树里的两个点会被误算成经过重心的点对。
             for (auto [u,p,d] : a) { if (!freq[d]) touched.push_back(d); ++freq[d]; }
         }
         for (int d : touched) freq[d]=0;

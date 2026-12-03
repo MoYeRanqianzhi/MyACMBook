@@ -8,7 +8,7 @@ vector<int> subtreeColors(const vector<vector<int>>& g, const vector<int>& color
     auto walk = [&](int u,int d) {
         for (int i=h.pos[u]; i<h.pos[u]+h.siz[u]; ++i) change(at[i],d);
     };
-    // 逆着重儿子优先的先序走：轻子树先算完并清空，重子树最后留下。
+    // 按剖分位置从大到小处理：各棵轻子树先算完并清空，重儿子的子树算完后留在表里。
     for (int i=n-1; i>=0; --i) {
         int u=at[i];
         for (int v : g[u]) if (h.par[v]==u && v!=h.heavy[u]) walk(v,1);

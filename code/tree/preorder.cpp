@@ -12,7 +12,8 @@ struct TreeOrder {
         for (auto it=order.rbegin(); it!=order.rend(); ++it) {
             int u=*it;
             if (par[u]!=-1) out[par[u]]+=out[u];
-            out[u]+=tin[u];  // 先向父亲交出大小，再把大小换成右端点
+            // out[u] 此时是子树大小：先加给父亲，再加上 tin[u]，变成子树区间的右端点。
+            out[u]+=tin[u];
         }
     }
     bool above(int u,int v) const { return tin[u]<=tin[v] && tin[v]<out[u]; }

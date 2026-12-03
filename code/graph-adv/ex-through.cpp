@@ -20,7 +20,7 @@ int main() {
         g[u].push_back(sz(to)); to.push_back(v); cap.push_back(1);
         g[v].push_back(sz(to)); to.push_back(u); cap.push_back(0);
     };
-    for (int i=0; i<n; ++i) add(i,i+n);  // 入点到出点只准通过一次
+    for (int i=0; i<n; ++i) add(i,i+n);  // 入点到出点容量为 1，每个点最多经过一次
     for (int i=0; i<m; ++i) {
         int u,v; cin >> u >> v; --u; --v; add(u+n,v); add(v+n,u);
     }

@@ -29,7 +29,7 @@ struct Cuts {
                 if (low[v]>tin[u]) bridge[id]=1;
                 if (low[v]>=tin[u]) {
                     if (parentEdge!=-1 || children>1) cut[u]=1;
-                    vector<int> block{u};  // u 能属于多个点双，不能从栈里删去
+                    vector<int> block{u};  // u 可能属于多个点双，所以不从栈里弹出
                     do { block.push_back(stack.back()); stack.pop_back(); }
                     while (block.back()!=v);
                     blocks.push_back(move(block));

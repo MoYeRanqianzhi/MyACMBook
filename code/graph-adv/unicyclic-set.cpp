@@ -14,7 +14,7 @@ ll ringIndependent(const vector<vector<int>>& g, const vector<ll>& value) {
         ring.push_back(u);
         for (int v : g[u]) if (deg[v] && v!=p) { p=u; u=v; break; }
     } while (u!=s);
-    auto chain = [&](int l,int r) {  // 左闭右开，两端外面都没有相邻的已选点
+    auto chain = [&](int l,int r) {  // ring 的左闭右开区间，两端之外的相邻点都没选
         ll no=0, yes=0;
         for (int i=l; i<r; ++i) {
             int x=ring[i]; ll next=no+take[x];

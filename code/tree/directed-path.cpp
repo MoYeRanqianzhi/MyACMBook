@@ -11,6 +11,6 @@ vector<Piece> directedPath(const HLD& h, int u, int v) {
     }
     if (h.dep[u] >= h.dep[v]) left.push_back({h.pos[v],h.pos[u],true});
     else left.push_back({h.pos[u],h.pos[v],false});
-    // 终点一侧先拆出的段离终点更近，在最终结果里反而排在后面。
+    // 终点一侧先拆出的段离终点更近，在结果里应该排在后面，所以倒着接上。
     left.insert(left.end(),right.rbegin(),right.rend()); return left;
 }

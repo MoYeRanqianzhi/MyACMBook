@@ -9,7 +9,7 @@ pair<ll,vector<int>> assignment(const vector<vector<ll>>& w) {
                 if (d<slack[k]) slack[k]=d, prev[k]=j;
                 if (slack[k]<delta) delta=slack[k], next=k;
             }
-            // 同时调整树内标号，使至少一个新列的剩余差值变为零。
+            // 调整已走到的行和列的标号，使至少一个还没走到的列的差值变为零。
             for (int k=0; k<=n; ++k) {
                 if (used[k]) u[p[k]]+=delta, v[k]-=delta;
                 else slack[k]-=delta;

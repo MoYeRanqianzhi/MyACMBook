@@ -7,7 +7,8 @@ vector<ll> pathCount(const HLD& h, const vector<pii>& paths, bool edges) {
     }
     for (int u=0; u<h.n; ++u) at[h.pos[u]]=u;
     for (int i=h.n-1; i>0; --i) {
-        int u=at[i]; d[h.par[u]]+=d[u];  // 子孙编号更大，贡献先到父亲再往上走
+        // 子孙的剖分位置比祖先大，从大到小累加，值会先加到父亲，再随父亲往上传。
+        int u=at[i]; d[h.par[u]]+=d[u];
     }
     return d;
 }

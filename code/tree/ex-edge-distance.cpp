@@ -42,7 +42,7 @@ int main() {
     auto dist = [&](int u) {
         ll s=0; for (int p=tin[u]+1; p; p-=p&-p) s+=bit[p]; return s;
     };
-    auto change = [&](int id,ll d) {  // 子树内每个点的根路径都经过这条边
+    auto change = [&](int id,ll d) {  // 子树内每个点到根的路径都经过这条边
         int v=child[id]; add(tin[v],d); add(tin[v]+size[v],-d);
     };
     for (int id=1; id<n; ++id) change(id,w[id]);
