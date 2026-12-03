@@ -312,7 +312,8 @@ for (auto& row : grid) cin >> row;   // grid[i][j] 是第 i 行第 j 列
 输出的几种常见写法：
 
 ```cpp
-for (int i = 0; i < n; i++) cout << a[i] << " \n"[i == n - 1]; // 空格分隔，最后一个后换行
+// 空格分隔，最后一个数后面换行
+for (int i = 0; i < n; i++) cout << a[i] << " \n"[i == n - 1];
 cout << (ok ? "YES" : "NO") << '\n';
 cout << x << endl;              // 交互题：每次输出后必须刷新，endl 会刷新
 cout << x << '\n' << flush;     // 与上一行等价
@@ -357,7 +358,7 @@ v.assign(n, 0);                 // vector 重置为 n 个 0
 ```cpp
 for (auto& x : v) x *= 2;                  // 修改 v 里的元素
 for (const auto& s : words) cout << s;     // 只读，避免拷贝字符串
-auto& row = grid[i];                       // row 就是 grid[i] 本身，改 row 等于改 grid[i]
+auto& row = grid[i];                       // row 就是 grid[i] 本身，改 row 即改 grid[i]
 ```
 
 *lambda* 是写在函数里面的匿名函数，常用来写比较规则或者短小的辅助函数：
@@ -441,12 +442,13 @@ auto it = mp.find(key);                     // auto：类型由编译器推导�
 for (auto [k, v] : mp) {}                   // 结构化绑定：直接拆开 pair（C++17）
 for (auto& [k, v] : mp) v++;                // 加 & 可以修改 value
 auto [q, r] = pair(a / b, a % b);           // 拆开任意 pair 或 tuple
-if (auto it = mp.find(k); it != mp.end()) {} // if 带初始化语句，it 只在 if 内可见（C++17）
+// if 带初始化语句，it 只在 if 内可见（C++17）
+if (auto it = mp.find(k); it != mp.end()) {}
 if (st.contains(x)) {}                      // set / map 是否含有 x（C++20）
-v.emplace_back(1, 2);                       // 直接在末尾构造元素，等价于 push_back({1, 2})
+v.emplace_back(1, 2);                       // 在末尾直接构造，同 push_back({1, 2})
 tuple<int, int, int> t{1, 2, 3};
 auto [a1, b1, c1] = t;
-int bits = popcount(12u);                   // 二进制中 1 的个数，参数须为无符号（C++20）
+int bits = popcount(12u);                   // 二进制中 1 的个数，参数须无符号（C++20）
 ranges::sort(v);                            // 等价于 sort(v.begin(), v.end())（C++20）
 ```
 
