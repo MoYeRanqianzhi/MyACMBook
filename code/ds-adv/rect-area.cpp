@@ -15,7 +15,7 @@ ll unionArea(const vector<array<int,4>>& rect) {
             int m = midpoint(l,r);
             self(self,2*p,l,m,a,b,d); self(self,2*p+1,m,r,a,b,d);
         }
-        // 即便整段被盖住，也保留儿子的数据，方便移走矩形后恢复。
+        // 整段被覆盖时也保留儿子的数据：覆盖次数减回 0 后，要用儿子的长度重新计算。
         if (cover[p]) len[p] = ll(y[r])-y[l];
         else len[p] = r-l == 1 ? 0 : len[2*p]+len[2*p+1];
     };

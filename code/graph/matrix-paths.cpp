@@ -12,5 +12,5 @@ template<size_t N>
 vector<bitset<N>> closure(vector<bitset<N>> reach) {
     for (int k = 0; k < sz(reach); ++k)
         for (auto& row : reach) if (row[k]) row |= reach[k];
-    return reach;  // 初始对角线是否置位，由调用者决定
+    return reach;  // 走零步是否算到达，由调用者传入前是否设置对角线决定
 }

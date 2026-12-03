@@ -7,7 +7,7 @@ optional<ll> kruskal(int n, vector<tuple<ll,int,int>> edges) {
 optional<ll> prim(const vector<vector<pair<int,ll>>>& g) {
     vector<char> used(sz(g)); int count=0; ll sum=0;
     priority_queue<pair<ll,int>,vector<pair<ll,int>>,greater<>> q;
-    q.emplace(0,0);  // 第一个点不用边，其余点各付一次进入的边权
+    q.emplace(0,0);  // 第一个点不用边，其余点各计入一次把它接到已选集合上的边权
     while (!q.empty()) {
         auto [w,u]=q.top(); q.pop();
         if (used[u]) continue;

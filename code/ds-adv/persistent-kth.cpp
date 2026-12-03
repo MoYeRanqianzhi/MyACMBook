@@ -4,7 +4,7 @@ struct PrefixKth {
     vector<int> root{0}, val;
     int insert(int old, int l, int r, int x) {
         int p = sz(t);
-        t.push_back(t[old]);  // 只复制经过的结点；另一支仍指向旧版本
+        t.push_back(t[old]);  // 复制旧结点，没走到的那个儿子与旧版本共用
         ++t[p].count;
         if (r - l > 1) {
             int m = midpoint(l, r);

@@ -15,9 +15,9 @@ struct CountForest {
         if (!a || !b) return a ? a : b;
         t[a].sum += t[b].sum;
         t[a].l = join(t[a].l,t[b].l); t[a].r = join(t[a].r,t[b].r);
-        return a;  // b 的一部分已接入 a，不可再把 b 当作独立版本
+        return a;  // b 的结点有一部分已经接进 a，之后不能再把 b 当作一棵单独的树使用
     }
-    // 返回两个根：小于 x 的留在前一棵，其余归后一棵。
+    // 返回两个根：值小于 x 的留在前一棵，其余的分到后一棵。空树的根是 0。
     pii split(int p, int l, int r, int x) {
         if (!p || r <= x) return {p,0};
         if (x <= l) return {0,p};

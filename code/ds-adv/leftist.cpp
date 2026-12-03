@@ -7,7 +7,7 @@ struct Leftist {
         if (t[b].key < t[a].key) swap(a,b);
         t[a].r = join(t[a].r,b);
         if (t[t[a].l].rank < t[t[a].r].rank) swap(t[a].l,t[a].r);
-        t[a].rank = 1 + t[t[a].r].rank;  // 从这里沿右儿子走到空结点的边数
+        t[a].rank = 1 + t[t[a].r].rank;  // 秩是从这个结点一直沿右儿子走到空结点的步数
         return a;
     }
     int pop(int p) { return join(t[p].l,t[p].r); }

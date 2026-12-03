@@ -9,7 +9,7 @@ struct LiChao {
         if (!t[p]) { t[p] = f; return; }
         int m = midpoint(l, r);
         if (f.at(xs[m]) < t[p]->at(xs[m])) swap(f, *t[p]);
-        // 中点处留下较低的直线，另一条至多还能在一侧胜出。
+        // 结点留下在中点处较低的直线。另一条最多只在中点的一侧更低，只需往那一侧插入。
         if (l == r) return;
         if (f.at(xs[l]) < t[p]->at(xs[l])) insert(f, 2*p, l, m);
         else if (f.at(xs[r]) < t[p]->at(xs[r])) insert(f, 2*p+1, m+1, r);

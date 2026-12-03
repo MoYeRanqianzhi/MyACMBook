@@ -24,6 +24,6 @@ optional<vector<int>> euler(int n, const vector<pii>& edges, bool directed) {
             auto [v,i]=g[u].back(); g[u].pop_back(); used[i]=1; stk.push_back(v);
         }
     }
-    if (sz(path)!=sz(edges)+1) return nullopt;  // 有边留在别的连通块
+    if (sz(path)!=sz(edges)+1) return nullopt;  // 有边没有走到，它们在另一个连通块里
     reverse(all(path)); return path;
 }

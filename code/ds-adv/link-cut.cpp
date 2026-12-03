@@ -15,8 +15,8 @@ struct LinkCut {
         if (b) t[b].f=y;
         pull(y); pull(x);
     }
-    // 旋转前先沿辅助树向上收集祖先，再从上往下翻转。
-    // 若直接看左右儿子，尚未下传的 rev 会让双旋选错方向。
+    // 旋转前先沿辅助树向上找出所有祖先，再从上往下逐个下传翻转标记。否则祖先上
+    // 还没下传的 rev 会让左右儿子颠倒，判断一字形还是之字形的双旋时就会选错。
     void splay(int x) {
         vector<int> path{x};
         while (!top(path.back())) path.push_back(t[path.back()].f);
@@ -33,7 +33,7 @@ struct LinkCut {
     void access(int x) {
         for (int y=0, u=x; u; y=u,u=t[u].f) {
             splay(u); t[u].c[1]=y; pull(u);
-            // 被换下的右儿子仍以 u 为路径父亲，但不再是辅助树儿子。
+            // 被换下的右儿子的父指针仍指向 u，但 u 不再把它当作辅助树中的儿子。
         }
         splay(x);
     }
@@ -49,7 +49,7 @@ struct LinkCut {
     }
     bool cut(int x,int y) {
         makeRoot(x); access(y);
-        // 路径露出后，只能在 x、y 紧邻时断边，不能切断中间一整段。
+        // x、y 连通时，辅助树里恰好是 x 到 y 的路径；路径上只有这两个点，边才存在。
         if (t[y].c[0]!=x || t[x].c[1]) return false;
         t[y].c[0]=t[x].f=0; pull(y); return true;
     }

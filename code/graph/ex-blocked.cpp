@@ -30,7 +30,7 @@ int main() {
     };
     int best=search(-1,true); vector<int> ans(m,best);
     if (best!=-1) for (int v=n-1; v; v=from[pre[v]]) {
-        ans[pre[v]]=search(pre[v],false);  // 保留第一次搜索的前驱，不能覆盖
+        ans[pre[v]]=search(pre[v],false);  // 传 false 不改 pre，循环还要沿它往回走
     }
     for (int d : ans) cout << d << '\n';
     return 0;

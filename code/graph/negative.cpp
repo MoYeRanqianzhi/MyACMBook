@@ -8,7 +8,7 @@ optional<vector<ll>> bellman(int n, const vector<Arc>& edges, int s) {
         }
         if (!changed) return d;
     }
-    return nullopt;  // 第 n 轮仍能改善，从源点可达负环
+    return nullopt;  // 第 n 轮仍有距离变短，说明从源点能到达负环
 }
 optional<vector<ll>> spfa(const vector<vector<pair<int,ll>>>& g, int s) {
     int n=sz(g); vector<ll> d(n,LLONG_MAX); vector<int> len(n), qflag(n);

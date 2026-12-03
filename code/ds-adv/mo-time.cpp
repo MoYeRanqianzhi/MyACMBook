@@ -13,7 +13,7 @@ vector<int> timedDistinct(vector<int> a,int colors,const vector<Change>& edit,
     auto del = [&](int x) { if (--freq[x]==0) --kinds; };
     auto set = [&](int p,int x) {
         if (L<=p && p<R) del(a[p]),add(x);
-        a[p]=x;  // 即使在区间外，之后移动端点时也必须见到这一时刻的值
+        a[p]=x;  // 位置在窗口外也要改数组，端点以后移到这里时才能读到这一时刻的值
     };
     for (int i : ord) {
         auto [l,r,t]=ask[i];

@@ -15,7 +15,7 @@ vector<ll> rangePower(const vector<int>& a,const vector<pii>& ask) {
             while (R>base) --freq[id[--R]];
             block=l/b; base=R=min(n,block*b+b); best=0;
         }
-        if (r<=base) {  // 短询问排在本组最前，永久区间还是空的
+        if (r<=base) {  // 短询问排在本组最前，这时本块的永久部分还是空的
             for (int p=l; p<r; ++p) add(p);
             ans[i]=best;
             for (int p=l; p<r; ++p) --freq[id[p]];

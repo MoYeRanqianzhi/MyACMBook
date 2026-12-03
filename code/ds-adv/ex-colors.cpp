@@ -29,7 +29,7 @@ int main() {
     };
     for (int r = 1; r <= n; ++r) {
         int x = a[r];
-        if (last[x]) add(last[x], -1);  // 每种颜色只留最右边的一个记号
+        if (last[x]) add(last[x], -1);  // 撤去旧记号，每种颜色只在最右边留一个记号
         add(r, 1); last[x] = r;
         for (auto [l, id] : ask[r]) ans[id] = sum(r) - sum(l - 1);
     }
