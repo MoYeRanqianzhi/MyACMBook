@@ -14,7 +14,8 @@ int main() {
             int cnt = count(all(a), x), lo = 0, hi = 0;
             for (int y : a) { lo += y < x; hi += y <= x; }
             assert(ms.count(x) == cnt && s.count(x) == bool(cnt));
-            assert((ms.find(x) != ms.end()) == bool(cnt) && ms.contains(x) == bool(cnt));
+            assert((ms.find(x) != ms.end()) == bool(cnt) &&
+                   ms.contains(x) == bool(cnt));
             auto [l, r] = ms.equal_range(x);
             assert(l == ms.lower_bound(x) && r == ms.upper_bound(x));
             assert(distance(ms.begin(), l) == lo && distance(ms.begin(), r) == hi);

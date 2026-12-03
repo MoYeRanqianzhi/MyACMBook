@@ -3,6 +3,9 @@
 
 int main() {
     mt19937 g(45);
+    bitset<65> wide; wide.set(64);
+    try { (void)wide.to_ullong(); assert(false); } catch (const overflow_error&) {}
+    try { (void)wide.test(65); assert(false); } catch (const out_of_range&) {}
     for (int n = 0; n < 11; ++n) {
         vector<int> w(n); for (int& x : w) x = g() % 70;
         auto b = reachable(w); set<int> sums;

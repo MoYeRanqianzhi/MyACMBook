@@ -11,9 +11,10 @@ int main() {
         assert(sz(v) == k && sz(ids) == k);
         for (int x : ids) assert(0 <= x && x < n);
         int x = uniform_int_distribution<int>(-k,k)(g); assert(-k <= x && x <= k);
-        double y = uniform_real_distribution<double>(-2.,3.)(g); assert(-2 <= y && y < 3);
+        double y = uniform_real_distribution(-2., 3.)(g); assert(-2 <= y && y < 3);
     }
     auto dt = steady_clock::now() - t0; assert(dt >= steady_clock::duration::zero());
-    assert(duration_cast<milliseconds>(dt).count() >= 0);
+    using Ms = milliseconds;
+    auto ms = duration_cast<Ms>(dt); assert(ms.count() >= 0);
     assert(duration_cast<milliseconds>(microseconds(1999)).count() == 1);
 }

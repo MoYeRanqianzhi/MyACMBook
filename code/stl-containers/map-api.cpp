@@ -1,4 +1,4 @@
-// 每个键一份计数；另用可重字典保留同一键的所有记录。
+// 用 map 计数，用 multimap 记录同一个键出现过的所有下标。
 pair<map<int, int>, multimap<int, int>> indexKeys(const vector<int>& keys) {
     map<int, int> freq;
     multimap<int, int> rows;

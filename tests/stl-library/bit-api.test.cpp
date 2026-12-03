@@ -12,13 +12,19 @@ int main() {
         }
         assert(setBits(v) == pos && popcount(v) == sz(pos));
         assert(__builtin_popcount(u) == sz(low) && __builtin_popcountll(v) == sz(pos));
-        if (u) assert(__builtin_ctz(u) == low.front() && __builtin_clz(u) == 31-low.back() &&
-                      __lg(u) == unsigned(low.back()));
-        if (v) assert(__builtin_ctzll(v) == pos.front() && __builtin_clzll(v) == 63-pos.back() &&
-                      __lg(v) == ull(pos.back()));
+        if (u) {
+            assert(__builtin_ctz(u) == low.front() &&
+                   __builtin_clz(u) == 31-low.back());
+            assert(__lg(u) == unsigned(low.back()));
+        }
+        if (v) {
+            assert(__builtin_ctzll(v) == pos.front());
+            assert(__builtin_clzll(v) == 63-pos.back() && __lg(v) == ull(pos.back()));
+        }
         assert(countr_zero(v) == (v ? pos.front() : 64));
         assert(countl_zero(v) == (v ? 63-pos.back() : 64));
-        assert(bit_width(v) == (v ? pos.back()+1 : 0) && has_single_bit(v) == (sz(pos) == 1));
+        assert(bit_width(v) == (v ? pos.back()+1 : 0) &&
+               has_single_bit(v) == (sz(pos) == 1));
         assert(bit_floor(v) == (v ? 1ULL<<pos.back() : 0));
         if (v <= (1ULL<<63)) {
             ull p = 1; while (p < v) p *= 2; assert(bit_ceil(v) == p);

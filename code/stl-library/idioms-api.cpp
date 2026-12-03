@@ -1,4 +1,4 @@
-// ranks[i] 从 0 开始；相同的数映到同一名次。
+// 返回每一项的名次，最小值的名次为 0；相同的数取同一名次。
 vector<int> ranks(const vector<int>& a) {
     auto v = a;
     sort(all(v));

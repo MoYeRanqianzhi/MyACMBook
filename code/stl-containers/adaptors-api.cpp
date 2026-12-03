@@ -1,4 +1,4 @@
-// 用队列按输入顺序读，用栈按相反顺序读，两端是否一一相同？
+// 从队列读正序，从栈读倒序，比较两个序列是否相同。
 bool isMirror(const vector<int>& a) {
     stack<int> s;
     queue<int> q;

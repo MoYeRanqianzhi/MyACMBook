@@ -10,6 +10,10 @@ int main() {
             digits += c >= '0' && c <= '9';
         }
         assert(strlen(s.c_str()) == n && countDigits(s.c_str()) == digits);
+        for (int k : {0, n / 2, n, n + 1}) {
+            vector<char> buf(all(s)); buf.push_back(0);
+            dropPrefix(buf.data(), k); assert(buf.data() == s.substr(min(k, n)));
+        }
     }
     char buf[12]; memset(buf, 1, sizeof buf);
     for (char c : buf) assert(c == 1);
@@ -21,7 +25,8 @@ int main() {
     for (int c = 0; c <= 127; ++c) {
         bool lo = 'a' <= c && c <= 'z', hi = 'A' <= c && c <= 'Z';
         bool num = '0' <= c && c <= '9';
-        assert(bool(islower(c)) == lo && bool(isupper(c)) == hi && bool(isalpha(c)) == (lo || hi));
+        assert(bool(islower(c)) == lo && bool(isupper(c)) == hi &&
+               bool(isalpha(c)) == (lo || hi));
         assert(bool(isdigit(c)) == num && bool(isalnum(c)) == (lo || hi || num));
         assert(bool(isspace(c)) == (c == ' ' || (c >= '\t' && c <= '\r')));
         assert(tolower(c) == (hi ? c+32 : c) && toupper(c) == (lo ? c-32 : c));

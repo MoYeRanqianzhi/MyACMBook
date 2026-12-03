@@ -12,8 +12,12 @@ int main() {
             assert(rank[i] == sz(smaller));
         }
         auto sorted = a; sort(all(sorted));
-        for (int lo : {INT_MIN, -1, 0, 1, INT_MAX}) for (int hi : {INT_MIN, 0, INT_MAX})
-            assert(rangeCount(sorted, lo, hi) == count_if(all(a), [&](int x){return lo<=x && x<=hi;}));
+        for (int lo : {INT_MIN, -1, 0, 1, INT_MAX}) {
+            for (int hi : {INT_MIN, 0, INT_MAX}) {
+                auto inside = [&](int x) { return lo <= x && x <= hi; };
+                assert(rangeCount(sorted, lo, hi) == count_if(all(a), inside));
+            }
+        }
         set<vector<int>> ref; vector<int> path; vector<bool> used(n);
         auto visit = [&](auto&& self) -> void {
             if (sz(path) == n) { ref.insert(path); return; }

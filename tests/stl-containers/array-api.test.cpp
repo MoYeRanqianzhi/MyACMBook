@@ -3,6 +3,8 @@
 
 int main() {
     mt19937 g(55);
+    array<int, 0> empty{};
+    try { (void)empty.at(0); assert(false); } catch (const out_of_range&) {}
     for (int n = 0; n < 45; ++n) {
         string s(n, '0'); for (char& c : s) c += g() % 10;
         auto a = digitCounts(s); assert(a.size() == 10);

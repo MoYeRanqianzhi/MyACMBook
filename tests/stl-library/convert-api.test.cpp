@@ -20,4 +20,6 @@ int main() {
     size_t p; assert(stoi("12kg") == 12 && stoi("  -f!", &p, 16) == -15 && p == 4);
     assert(stoll("010", &p, 0) == 8 && p == 3 && parseDecimal("+05") == 5);
     assert(stod("1.25z", &p) == 1.25 && p == 4);
+    try { (void)stod("bad"); assert(false); } catch (const invalid_argument&) {}
+    try { (void)stod("1e9999"); assert(false); } catch (const out_of_range&) {}
 }

@@ -14,7 +14,8 @@ int main() {
         }
         assert(accumulate(all(a), 0LL) == sum);
         assert(inner_product(all(a), b.begin(), 0LL) == prod);
-        adjacent_difference(p.begin()+1, p.end(), diff.begin()); assert(equal(all(diff), all(a)));
+        adjacent_difference(p.begin()+1, p.end(), diff.begin());
+        assert(equal(all(diff), all(a)));
     }
     for (int a = -15; a <= 15; ++a) for (int b = -15; b <= 15; ++b) {
         int d = 0, m = 0;

@@ -27,11 +27,13 @@ int main() {
         assert(multiset<int>(all(v)) == bag && is_sorted(all(ref)));
         for (int x = -4; x <= 4; ++x) {
             int i = 0; while (i < n && a[i] != x) ++i;
-            assert(find(all(a), x) - a.begin() == i && count(all(a), x) == bag.count(x));
+            assert(find(all(a), x) - a.begin() == i &&
+                   count(all(a), x) == bag.count(x));
             auto [p, q] = equal_range(all(ref), x);
             assert(p == lower_bound(all(ref), x) && q == upper_bound(all(ref), x));
             assert(p - ref.begin() == distance(bag.begin(), bag.lower_bound(x)));
-            assert(q - p == bag.count(x) && binary_search(all(ref), x) == bag.contains(x));
+            assert(q - p == bag.count(x) &&
+                   binary_search(all(ref), x) == bag.contains(x));
         }
         auto heap = a; make_heap(all(heap)); heap.push_back(5); push_heap(all(heap));
         assert(heap.front() == 5); pop_heap(all(heap)); assert(heap.back() == 5);
@@ -54,13 +56,15 @@ int main() {
                distance(bag.upper_bound(0), bag.end()));
         int negs = 0, first = 0; for (int x : a) negs += x < 0;
         while (first < n && a[first] >= 0) ++first;
-        assert(find_if(all(a), neg) - a.begin() == first && count_if(all(a), neg) == negs);
+        assert(find_if(all(a), neg) - a.begin() == first &&
+               count_if(all(a), neg) == negs);
         assert(all_of(all(a), neg) == (negs == n) && any_of(all(a), neg) == bool(negs));
         assert(none_of(all(a), neg) == !negs);
         auto [lo, hi] = minmax_element(all(a));
         assert(lo == min_element(all(a)));
         if (n) {
-            assert(lo == find(all(a), ref.front()) && hi == prev(find(a.rbegin(), a.rend(), ref.back()).base()));
+            auto lastMax = find(a.rbegin(), a.rend(), ref.back());
+            assert(lo == find(all(a), ref.front()) && hi == prev(lastMax.base()));
             assert(max_element(all(a)) == find(all(a), ref.back()));
         } else assert(lo == a.end() && hi == a.end() && max_element(all(a)) == a.end());
         v = a; vector<int> compact, nonzero, pos;
@@ -69,7 +73,8 @@ int main() {
             if (x) nonzero.push_back(x);
             if (x >= 0) pos.push_back(x);
         }
-        auto e = unique(all(v)); assert(sz(v) == n && equal(v.begin(), e, all(compact)));
+        auto e = unique(all(v));
+        assert(sz(v) == n && equal(v.begin(), e, all(compact)));
         v = a; e = remove(all(v), 0); assert(equal(v.begin(), e, all(nonzero)));
         v = a; e = remove_if(all(v), neg); assert(equal(v.begin(), e, all(pos)));
         v = a; reverse(all(v)); assert(equal(all(v), a.rbegin()));
@@ -79,7 +84,8 @@ int main() {
         vector<int> b(n), c; fill(all(b), -8); fill_n(b.begin(), k, 7);
         for (int i = 0; i < n; ++i) assert(b[i] == (i < k ? 7 : -8));
         copy(all(a), back_inserter(c)); assert(c == a); c.resize(n + 1);
-        copy_backward(c.begin(), c.begin() + n, c.end()); assert(equal(all(a), c.begin()+1));
+        copy_backward(c.begin(), c.begin() + n, c.end());
+        assert(equal(all(a), c.begin()+1));
         transform(all(a), b.begin(), [](int x) { return x * x; });
         for (int i = 0; i < n; ++i) assert(b[i] == a[i] * a[i]);
         b = {-2, -2, 3, 4}; vector<int> out[4];

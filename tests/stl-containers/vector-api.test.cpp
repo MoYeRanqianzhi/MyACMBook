@@ -4,6 +4,7 @@
 int main() {
     mt19937 g(71);
     vector<int> v;
+    try { (void)v.at(0); assert(false); } catch (const out_of_range&) {}
     v.reserve(32); assert(v.capacity() >= 32 && v.empty());
     v.emplace_back(INT_MIN); v.push_back(INT_MAX);
     assert(v.front() == INT_MIN && v.back() == INT_MAX && v.data()[1] == v.at(1));
