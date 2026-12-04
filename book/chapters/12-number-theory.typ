@@ -151,7 +151,7 @@ $n$ 的所有约数 $d$ 的 $mu(d)$ 之和，在 $n = 1$ 时是 1，在 $n > 1$ 
 
 === 按最大公约数统计下标对 <tpl:pair-gcd>
 
-给定 $n$ 个不超过 $M$ 的正整数，先统计每个值出现几次。把 $d$ 的所有倍数的频数加起来得到 $c$，其中任选两个下标，gcd 都是 $d$ 的倍数。从大到小枚举 $d$，从 $binom(c,2)$ 中扣掉 gcd 恰好是 $2d,3d,dots$ 的数对，剩下的 gcd 就恰好等于 $d$。
+给定 $n$ 个不超过 $M$ 的正整数（$n$ 在 `int` 范围内），先统计每个值出现几次。把 $d$ 的所有倍数的频数加起来得到 $c$，其中任选两个下标，gcd 都是 $d$ 的倍数。从大到小枚举 $d$，从 $binom(c,2)$ 中扣掉 gcd 恰好是 $2d,3d,dots$ 的数对，剩下的 gcd 就恰好等于 $d$。
 #block(breakable: false)[
 #code-file("/code/number-theory/pair-gcd.cpp", title: "从倍数的计数还原精确计数", note: [时间 $O(n + M log M)$，空间 $O(M)$])
 ]

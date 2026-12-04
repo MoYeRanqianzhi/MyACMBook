@@ -1,7 +1,7 @@
 #import "@preview/cetz:0.4.2"
 #import "../theme/theme.typ": *
 
-#cetz.canvas(length: 10mm, {
+#cetz.canvas(length: 9mm, {
   import cetz.draw: *
   set-style(stroke: 0.8pt + ink)
   let xs = (1.2, 5.4, 9.6)
