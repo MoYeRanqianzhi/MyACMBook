@@ -5,3 +5,4 @@
 #include "/problems/cn/2024-ccpc-zhengzhou-l/problem.typ"
 #include "/problems/cn/2023-icpc-nanjing-f/problem.typ"
 #include "/problems/cn/2023-provincial-guangdong-k/problem.typ"
+#include "/problems/cn/2023-icpc-jinan-g/problem.typ"
