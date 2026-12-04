@@ -260,6 +260,24 @@
   },
 )
 
+// 配图：body 是一张 cetz 画布（见 book/figures/），整体居中、不跨页；caption 是图下一行说明。
+// 全书黑白打印，图里只用黑线、灰度填充、线型和文字标注区分不同的东西，不靠颜色。
+#let diagram(body, caption: none) = block(
+  width: 100%,
+  above: 1em,
+  below: 1em,
+  breakable: false,
+  {
+    set align(center)
+    set text(size: size-small)
+    body
+    if caption != none {
+      v(0.4em)
+      text(fill: gray-text, caption)
+    }
+  },
+)
+
 // 复杂度标记：正文里写 #cx[$O(n log n)$]。
 #let cx(body) = box(
   stroke: 0.45pt + gray-text,
