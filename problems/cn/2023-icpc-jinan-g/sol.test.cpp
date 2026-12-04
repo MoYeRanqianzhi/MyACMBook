@@ -31,6 +31,15 @@ int main() {
 0
 2
 )");
+    // 全 0 矩阵每行都不受限制，答案是 2^r 取模；r = 40 时不取模会溢出。
+    {
+        int r = 40;
+        string input = "1\n" + to_string(r) + " 3\n";
+        for (int i = 0; i < r; ++i) input += "000\n";
+        ll want = 1;
+        for (int i = 0; i < r; ++i) want = want * 2 % MOD;
+        assert(run(input) == to_string(want) + "\n");
+    }
     mt19937 rng(7900);
     for (int rep = 0; rep < 720; ++rep) {
         int r = 1 + rng() % 8, c = 1 + rng() % 8;

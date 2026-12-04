@@ -30,6 +30,21 @@ int main() {
 4
 180
 )");
+    // 三根柱子，轮流把两端各加高 10^6 共 2200 次，两端最终超过 2^31：
+    // 中间那格的水量是 min(a1, a3) - 1，高度和面积按 int 存就会溢出。
+    {
+        ostringstream in, want;
+        in << "1\n3\n1 1 1\n4400\n";
+        ll a1 = 1, a3 = 1;
+        for (int i = 0; i < 2200; ++i) {
+            in << "1 1000000\n3 1000000\n";
+            a1 += 1000000;
+            want << min(a1, a3) - 1 << '\n';
+            a3 += 1000000;
+            want << min(a1, a3) - 1 << '\n';
+        }
+        assert(run(in.str()) == want.str());
+    }
     mt19937 rng(7745);
     for (int rep = 0; rep < 550; ++rep) {
         int n = 1 + rng() % 14, q = 1 + rng() % 15;

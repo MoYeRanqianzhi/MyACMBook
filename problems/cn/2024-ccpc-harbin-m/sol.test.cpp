@@ -24,6 +24,9 @@ int main() {
 10251
 7075858
 )");
+    // 质数 p 只有约数 1 和 p：前 p - 1 项都是 p，最后一项是 1，答案约 10^18。
+    const ll p = 999999937;
+    assert(run("1\n" + to_string(p) + "\n") == to_string((p - 1) * p + 1) + "\n");
     mt19937 rng(9531);
     for (int rep = 0; rep < 620; ++rep) {
         int n = rep < 150 ? rep + 1 : 1 + rng() % 180;
