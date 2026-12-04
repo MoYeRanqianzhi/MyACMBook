@@ -22,7 +22,7 @@
 
 #block(breakable: false)[
 #api(
-  [`void sort(l, r)`\ `void sort(l, r, cmp)`\ `void stable_sort(l, r)`\ `void stable_sort(l, r, cmp)`], [默认升序。`stable_sort` 保留等价元素的输入顺序，`sort` 不保证。`cmp(a, b)` 为真表示 `a` 应在 `b` 之前], [$O(n log n)$；稳定排序缓冲不足时 $O(n log^2 n)$],
+  [`void sort(l, r)`\ `void sort(l, r, cmp)`\ `void stable_sort(l, r)`\ `void stable_sort(l, r, cmp)`], [默认升序。`stable_sort` 让等价的元素保持输入时的先后顺序，`sort` 不保证这一点。`cmp(a, b)` 为真表示 `a` 应在 `b` 之前], [$O(n log n)$；稳定排序缓冲不足时 $O(n log^2 n)$],
   [`void partial_sort(l, m, r)`\ `void partial_sort(l, m, r, cmp)`], [把应排在最前面的 `k = m - l` 项排好放在 `[l, m)`。后段顺序不定，`m` 可以是 `r`], [$O(n log k)$，$k <= 1$ 时 $O(n)$],
   [`void nth_element(l, m, r)`\ `void nth_element(l, m, r, cmp)`], [`m` 在 `[l, r]` 中。若 `m != r`，`*m` 是整体排序后该处的值，右段没有元素应排在左段任何元素之前。两段内部不保证有序], [平均 $O(n)$],
 )
@@ -199,10 +199,10 @@
 
 #api(
   [`void* memset(dst, x, n)`\ `void* memcpy(dst, src, n)`\ `void* memmove(dst, src, n)`], [均返回 `dst`。第一种把 `n` 个字节各设成 `x` 的低 8 位，不是给每个整数赋值。后两种复制 `n` 字节，重叠时只能用 `memmove`。不能这样复制 `string` 等对象], [$O(n)$],
-  [`int memcmp(a, b, n)`], [比较前 `n` 个字节，把字节视作无符号数。只看返回值的正负或零，不等于按整数值比较数组], [$O(n)$],
+  [`int memcmp(a, b, n)`], [比较前 `n` 个字节，把字节视作无符号数。只能看返回值是负数、零还是正数。按字节比较的大小，一般和把数组里的整数逐个比较的大小不同], [$O(n)$],
   [`size_t strlen(s)`\ `int strcmp(s, t)`], [从 `s` 到第一个空字符之前的字节数；按字节比较两个串的字典序，只看正负或零], [$O(n)$、$O(min(n,m))$],
   [`char* strcpy(dst, src)`], [把 `src` 连同终止符复制到 `dst`，两者不能重叠。返回 `dst`], [按源串长度],
-  [`char* strchr(s, c)`\ `const char* strchr(cs, c)`\ `char* strstr(s, t)`\ `const char* strstr(cs, t)`], [`s` 是可写的 `char*`，`cs`、模式串 `t` 是 `const char*`。找字符或子串首次出现的位置，找不到返回 `nullptr`。有些 MinGW 头文件仍返回 `char*`，也不能借它修改只读输入。空模式串匹配开头，可用 `strchr` 找终止符], [字符 $O(n)$，子串 $O(n m)$],
+  [`char* strchr(s, c)`\ `const char* strchr(cs, c)`\ `char* strstr(s, t)`\ `const char* strstr(cs, t)`], [`s` 是可写的 `char*`，`cs`、模式串 `t` 是 `const char*`。找字符或子串首次出现的位置，找不到返回 `nullptr`。空模式串匹配开头，可用 `strchr` 找终止符], [字符 $O(n)$，子串 $O(n m)$],
   [`int isdigit(c)`\ `int isalpha(c)`\ `int isalnum(c)`\ `int isspace(c)`], [判断数字、字母、字母或数字、空白。`c` 是 `int`，只能传 `EOF` 或 `unsigned char` 可表示的值。返回非零才表示真，不保证为 1], [$O(1)$],
   [`int islower(c)`\ `int isupper(c)`\ `int tolower(c)`\ `int toupper(c)`], [前两种判断大小写，后两种转为小写、大写。无需转换时原样返回。参数的范围同上], [$O(1)$],
 )

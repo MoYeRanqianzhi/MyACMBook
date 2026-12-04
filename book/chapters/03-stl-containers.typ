@@ -8,7 +8,7 @@
 
 迭代器可以看成容器里的一个位置。`c.begin()` 指向第一个元素，`c.end()` 指向最后一个元素的下一个位置，那里没有元素。
 STL 的区间都是左闭右开的 `[l, r)`，不含 `r`；`l == r` 时区间为空，所以空容器满足 `c.begin() == c.end()`。
-本章各表用 `it`、`l`、`r` 表示迭代器，`k` 表示步数或元素数。`T` 是元素类型，`T&` 是可写引用；从只读容器取得的元素引用、指针和迭代器都不能用来修改该元素。`difference_type` 是迭代器的有符号距离类型，实际代码可用 `auto` 接结果。
+本章各表用 `it`、`l`、`r` 表示迭代器，`k` 表示步数或元素数。`T` 是元素类型，`T&` 是可写引用；从只读容器取得的元素引用、指针和迭代器都不能用来修改该元素。`difference_type` 是迭代器的有符号距离类型，写代码时用 `auto` 保存结果即可。
 本章下标从 0 开始，$n$ 是元素个数。使用 `sz` 时长度不能超过 `INT_MAX`。表中以非只读容器为例，假定复制或比较一个元素只需 $O(1)$。
 
 #block(breakable: false)[
@@ -145,7 +145,7 @@ STL 的区间都是左闭右开的 `[l, r)`，不含 `r`；`l == r` 时区间为
   [`char& s[i]`\ `char& s.at(i)`\ `char& s.front()`\ `char& s.back()`], [读写已有字符。`s[s.size()]` 可读到 `\0`，不能写成非零字符；`at` 在该下标抛异常。取首尾时串不能为空], [$O(1)$],
   [`const char* s.c_str()`\ `char* s.data()`], [指向以空字符结尾的连续存储区。中间若有空字符，C 字符串函数会提前停止], [$O(1)$],
   [`void s.swap(t)`\ `void s.push_back(c)`\ `void s.pop_back()`], [与 `t` 交换；在末尾添加 `c`；删除末字符。删除前串不能为空], [添加均摊 $O(1)$，其余 $O(1)$],
-  [`string& s += c`\ `string& s += t`\ `string& s.append(t)`\ `string& s.append(k, c)`\ `string s + t`], [在末尾追加一个字符、一个串或 `k` 个相同的字符。只有 `+` 生成新串], [单字符均摊 $O(1)$；串 $O(n+m)$，重复字符 $O(n+k)$],
+  [`string& s += c`\ `string& s += t`\ `string& s.append(t)`\ `string& s.append(k, c)`\ `string s + t`], [在末尾追加一个字符、一个串或 `k` 个相同的字符。只有 `+` 生成新串], [追加均摊 $O(1)$、$O(m)$、$O(k)$；`+` 为 $O(n+m)$],
   [`string& s.assign(k, c)`\ `void s.resize(k)`\ `void s.resize(k, c)`\ `void s.clear()`], [改为 `k` 个 `c`；把长度改为 `k`，变长时补空字符或 `c`；清空], [$O(n+k)$],
   [`void s.reserve(k)`\ `size_t s.capacity()`], [预留至少 `k` 个字符的空间，长度不变；查看当前容量], [$O(n)$、$O(1)$],
   [`string s.substr()`\ `string s.substr(p)`\ `string s.substr(p, k)`], [复制全串、从 `p` 到末尾、从 `p` 开始最多 `k` 个字符。`p` 等于长度时得到空串，大于长度则抛异常], [按复制长度],
@@ -195,7 +195,7 @@ STL 的区间都是左闭右开的 `[l, r)`，不含 `r`；`l == r` 时区间为
 #api(
   [`priority_queue<T> h;`\ `priority_queue<T, C, Cmp> h;`\ `priority_queue<T, C, Cmp> h(cmp);`], [默认是大根堆。`C` 通常是 `vector<T>`，`Cmp` 是比较器类型，小根堆用 `greater<T>`。若比较器需要捕获外部变量，用 `decltype(cmp)` 作类型，并把对象 `cmp` 传给构造函数], [空堆 $O(1)$],
   [`void h.push(x)`\ `void h.emplace(args...)`], [插入 `x` 或用参数直接构造。比如二元组可以写 `h.emplace(d, v)`，不保证其余元素有序], [均摊 $O(log n)$],
-  [`C::const_reference h.top()`\ `void h.pop()`], [默认用 `vector<T>`，`top` 返回只读引用（`T` 是 `bool` 时返回值）。读或删堆顶前要判空], [$O(1)$、$O(log n)$],
+  [`const T& h.top()`\ `void h.pop()`], [`top` 返回堆顶的只读引用，`pop` 删除堆顶，不返回值。读或删堆顶前要判空], [$O(1)$、$O(log n)$],
   [`bool h.empty()`\ `size_t h.size()`], [判断是否为空、读取元素个数。不能按值查找或删除堆顶以外的元素], [$O(1)$],
 )
 ]
@@ -240,7 +240,7 @@ STL 的区间都是左闭右开的 `[l, r)`，不含 `r`；`l == r` 时区间为
   [`map<K, V> mp;`\ `multimap<K, V> mm;`\ `map<K, V> mp(l, r);`\ `multimap<K, V> mm(l, r);`], [`K` 是键类型，`V` 是值类型。建空表或从键值对区间初始化。也可写 `map<int, int> mp = {{4, 2}};`], [空 $O(1)$；输入 $m$ 项时 $O(m log m)$],
   [`V& mp[k]`\ `V& mp.at(k)`], [返回键 `k` 对应值的引用。`[]` 要求 `V` 能无参构造，没有键时插入默认值（整数为 0）；`at` 缺键时抛 `out_of_range`。`multimap` 没有这两种操作], [$O(log n)$],
   [`pair<iterator, bool> mp.insert({k, v})`\ `pair<iterator, bool> mp.emplace(k, v)`\ `iterator mm.insert({k, v})`\ `iterator mm.emplace(k, v)`], [`map` 返回位置与是否插入，已有键不覆盖。`multimap` 总是插入并返回新位置], [$O(log n)$],
-  [`pair<iterator, bool> mp.try_emplace(k, args...)`\ `pair<iterator, bool> mp.insert_or_assign(k, v)`], [没有键 `k` 时，用参数构造值或存入 `v`。已有键时，前者跳过，后者覆盖。返回位置，布尔值仅在插入时为真], [$O(log n)$],
+  [`pair<iterator, bool> mp.try_emplace(k, args...)`\ `pair<iterator, bool> mp.insert_or_assign(k, v)`], [没有键 `k` 时，用参数构造值或存入 `v`。已有键时，`try_emplace` 什么也不做，`insert_or_assign` 把值改成 `v`。两者都返回键 `k` 的位置，布尔值只在新插入时为真], [$O(log n)$],
   [`iterator mp.find(k)`\ `bool mp.contains(k)`\ `size_t mp.count(k)`], [返回位置、是否存在、出现次数。找不到时分别为 `end()`、`false`、0。`multimap` 也能调用], [$O(log n)$，计数再加匹配数],
   [`iterator mp.lower_bound(k)`\ `iterator mp.upper_bound(k)`\ `pair<iterator, iterator> mm.equal_range(k)`], [键不小于 `k`、大于 `k` 的首个位置，不存在时为 `end()`。`equal_range` 同时返回两端，没有匹配时两端相等。两种表都支持这三种查询], [$O(log n)$],
   [`size_t mp.erase(k)`\ `iterator mp.erase(it)`\ `iterator mp.erase(l, r)`\ `void mp.clear()`], [两种表都可按键删除全部匹配并返回个数。按有效位置或区间删除时，返回被删部分之后的位置。`clear` 删光], [键或区间 $O(log n)$ 加删除数；单位置均摊 $O(1)$；清空 $O(n)$],
@@ -265,10 +265,10 @@ STL 的区间都是左闭右开的 `[l, r)`，不含 `r`；`l == r` 时区间为
   [`pair<iterator, bool> mp.emplace(k, v)`\ `pair<iterator, bool> mp.insert({k, v})`\ `pair<iterator, bool> s.insert(k)`], [只在键不存在时插入，返回新元素或原元素的位置，以及是否真的插入了], [平均 $O(1)$，最坏 $O(n)$],
   [`iterator mp.find(k)`\ `bool mp.contains(k)`\ `size_t mp.count(k)`], [返回位置、是否存在、出现次数（0 或 1）。找不到时分别为 `end()`、`false`、0。集合也有这三个成员], [平均 $O(1)$，最坏 $O(n)$],
   [`size_t mp.erase(k)`\ `iterator mp.erase(it)`], [两种容器都可按键或有效位置删除。前者返回删除数，后者返回下一个位置，可能是 `end()`], [平均 $O(1)$，最坏 $O(n)$],
-  [`void mp.max_load_factor(f)`\ `void mp.reserve(k)`\ `void mp.clear()`], [`f` 是正的最大平均桶负载。预留空间时，`k` 是预计的元素总数。重新分桶后迭代器失效，引用仍有效。两种表均可清空。libstdc++ 清空时还会清零桶数组，不要预留远大于需要的桶数], [设负载 $O(1)$；分桶平均 $O(n)$，最坏 $O(n^2)$；清空 $O(n)$],
+  [`void mp.max_load_factor(f)`\ `void mp.reserve(k)`\ `void mp.clear()`], [`f` 是正的最大平均桶负载。预留空间时，`k` 是预计的元素总数。重新分桶后迭代器失效，引用仍有效。`clear` 的耗时还和桶数成正比，所以预留的空间不要远多于需要，否则多组数据反复清空会很慢], [设负载 $O(1)$；分桶平均 $O(n)$，最坏 $O(n^2)$；清空 $O(n)$ 加桶数],
 )
 
-如果很多整数键落进同一个桶，每次查找都可能逐项比较，连续插入可能耗时 $O(n^2)$。libstdc++ 默认把整数键转成 `size_t` 作哈希值，攻击者可以按已知的分桶规则选键。下面的 `SafeHash` 用时钟计数作种子，再打乱各位，使这种构造更难，但不改变最坏复杂度。需要保证最坏对数时间时用 `map` 或 `set`。
+如果很多整数键落进同一个桶，每次查找都可能逐项比较，连续插入可能耗时 $O(n^2)$。libstdc++ 默认把整数键转成 `size_t` 作哈希值，别人可以按已知的分桶规则专门构造一批键。下面的 `SafeHash` 用时钟计数作种子，再打乱各位，使这种构造更难，但不改变最坏复杂度。需要保证最坏对数时间时用 `map` 或 `set`。
 
 #block(breakable: false)[
 #code-file("/code/stl-containers/chash.cpp", prefix: "chash", title: "给整数键加上随机扰动")
@@ -321,7 +321,7 @@ STL 的区间都是左闭右开的 `[l, r)`，不含 `r`；`l == r` 时区间为
 #block(breakable: false)[
 #code-file("/code/stl-containers/bitset-api.cpp", title: "用一次左移更新能凑出的重量（重量非负）")
 ]
-#usage[`reachable({2, 3})` 的结果中只有第 0、2、3、5 位是 1。只查询不超过 63 的重量时，64 位就够。若要查询重量 $t$，至少要开 $t+1$ 位，不能把重量对 64 取模。]
+#usage[`reachable({2, 3})` 的结果中只有第 0、2、3、5 位是 1。要查询的重量都不超过 63 时，开 64 位就够了。若要查询重量 $t$，至少要开 $t+1$ 位，不能把重量对 64 取模。]
 
 == 容器选择对照表 <sec:stl-choice>
 

@@ -1,7 +1,7 @@
 int n; cin >> n;                                  // 已知输入的键数
 unordered_set<ll, SafeHash> seen;                 // 先抄整数哈希结构体 SafeHash
 unordered_map<ll, int, SafeHash> freq;            // 键是整数，值是计数
-seen.reserve(n); freq.reserve(n);                 // 按元素个数而不是字节数预留桶
+seen.reserve(n); freq.reserve(n);                 // 参数是预计要存的元素个数
 for (int i = 0; i < n; ++i) {                     // 逐个处理，不必把所有输入存起来
     ll x; cin >> x;                               // 键可能超过 int 的范围
     if (seen.insert(x).second) cout << x << ' ';  // 首次出现时才输出

@@ -1,6 +1,6 @@
 vector<int> v(4);                                 // 先分出四个位置
 for (auto& x : v) cin >> x;                       // 按输入顺序填入
-for (auto it = v.begin(); it != v.end(); ++it)    // 最后一个有效位置还要处理
+for (auto it = v.begin(); it != v.end(); ++it)    // 走到 end() 就停，它不是元素
     cout << *it << ' ';                           // 用 * 读取当前位置的值
 auto mid = next(v.begin(), 2);                    // 指向下标 2，不改变起点
 *mid = v.front();                                 // 通过迭代器修改元素
