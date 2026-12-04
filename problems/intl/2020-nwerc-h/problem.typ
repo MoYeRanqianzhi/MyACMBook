@@ -32,8 +32,10 @@ Output a rearrangement of the sequence satisfying the given requirement. If no s
 
 卡勒正在游览冰岛一处著名的温泉。这里共有 $n$ 个池子，第 $i$ 个池子的温度是 $t_i$。长时间泡在暖和的池子里固然惬意，但卡勒的行程很紧，只打算在每个池子里泡一小会儿。泡温泉最舒服的地方在于冷热交替。为了尽兴，他想安排一个顺序，让相邻两池的温差不减。
 
+#block(breakable: false)[
 给定池温序列 $t_1,t_2,dots,t_n$，请把它重排成 $t'_1,t'_2,dots,t'_n$，使每个 $2 <= i <= n-1$ 都满足
 $ abs(t'_(i-1)-t'_i) <= abs(t'_i-t'_(i+1)). $
+]
 
 *输入*　第一行是整数 $n$（$2 <= n <= 10^5$），表示池子数。第二行是 $n$ 个整数 $t_1,dots,t_n$（每个 $t_i$ 都满足 $-10^5 <= t_i <= 10^5$），表示各池的温度。
 

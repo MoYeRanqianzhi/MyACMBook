@@ -4,7 +4,7 @@
 
 #problem-info(source: [2022 ICPC 西北欧区域赛 C 题], level: [中等], limits: [1 秒，2 GiB], tags: [二分答案、整点计数])
 
-_Circular Caramel Cookie_，Maarten Sijm。英文题面与中译均采用 CC BY-SA 4.0 许可。题面版权 © 2022 NWERC 评审组。
+_Circular Caramel Cookie_，Maarten Sijm。© 2022 NWERC 评审组。原文及中译：CC BY-SA 4.0。
 
 #statement(lang: "en", label: "原文")[
 Stroopwafels – two crispy round waffles with a grid-like pattern on top, separated by a thin layer of gooey and delicious caramel – are simply the most amazing Dutch treat ever. Everybody loves them and your factory is known for making the best and the biggest stroopwafels in town… At least, until now.
@@ -49,7 +49,7 @@ Output the minimum radius in centimetres of a stroopwafel with strictly more tha
 )
 
 === 思路
-增大半径，已经完全落进圆内的格子仍然在圆内。要找第一个达标的半径，可以用 @tpl:bs 的二分。半径是实数，但判定不需要小数：一个格子恰好被整个圆盖住时，它距离圆心最远的角在圆周上，半径的平方是两个整数的平方和。只要二分整数 $d=r^2$，输出时才开方。
+增大半径不会减少完整方格数，可以用 @tpl:bs 找到第一个达标的半径。每个格子刚好被圆盖住时，最远的角落在圆周上，半径的平方是两个整数的平方和。因此只要二分整数 $d=r^2$，输出时才开方。
 
 以圆心为原点。第一象限内，每格最远的角就是右上角 $(x,y)$，两个坐标都从 1 开始。角在圆内或圆周上，这一格就完整地在圆内。固定 $x$，若最大可行的纵坐标是 $y$，这一列便有 $y$ 格。向右移动一列时，最大可行的纵坐标不会增大，所以保留上一列的 $y$，不断减小它，直到 $x^2+y^2 <= d$ 或 $y=0$。四个象限的格子一一对称，第一象限数出的总数乘 4 就是答案所需的计数。
 

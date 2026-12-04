@@ -4,7 +4,7 @@
 
 #problem-info(source: [2022 ICPC 西北欧区域赛 J 题], level: [中等], limits: [3 秒，2 GiB], tags: [区间包含、最长链])
 
-_Justice Served_，Michael Zündorf。英文题面与中译均采用 CC BY-SA 4.0 许可。题面版权 © 2022 NWERC 评审组。
+_Justice Served_，Michael Zündorf。© 2022 NWERC 评审组。原文及中译：CC BY-SA 4.0。
 
 #statement(lang: "en", label: "原文")[
 You finally managed to produce the ultimate stroopwafel with just the right number of squares on it. After the hard work, you left the stroopwafel unattended for a few seconds to get yourself a hot drink. Full of anticipation for your delicious treat, you came back just to see that your stroopwafel was gone! Even though you were only away for a short time, someone used the opportunity to steal it.

@@ -4,7 +4,7 @@
 
 #problem-info(source: [2023 ICPC 西北欧区域赛 J 题], level: [较难], limits: [8 秒，2 GiB], tags: [方向投影、状压 DP])
 
-_Jogging Tour_，Paul Wild。英文题面与中译均采用 CC BY-SA 4.0 许可。题面版权 © 2023 NWERC 评审组。
+_Jogging Tour_，Paul Wild。© 2023 NWERC 评审组。原文及中译：CC BY-SA 4.0。
 
 #statement(lang: "en", label: "原文")[
 You may know that in the 17th century, a group of Dutchmen founded a settlement called New Amsterdam on Manhattan Island that later went on to become New York City. Less well-known is the story of another group of Dutchmen that also moved over to America and founded a city called _New Delft_. Like its bigger counterpart, New Delft has been built on a grid made up of two sets of parallel streets that meet each other at a perpendicular angle.
@@ -27,7 +27,7 @@ The input consists of:
 
 The bakeries are at distinct coordinates, so for any $1 <= i,j <= n$ with $i != j$, it holds that $(x_i, y_i) != (x_j, y_j)$.
 
-*Output*
+#block(sticky: true)[*Output*]
 
 Output the length of the shortest possible path that visits all bakeries in some order, assuming an optimal grid layout.
 
@@ -81,7 +81,7 @@ $ (abs(u dot.op v)+abs("cross"(u,v)))/norm(u). $
 === 实现要点
 `d[s][u]` 是从 0 出发，恰好访问集合 `s`、最后停在 `u` 的最短路程。初始只到过 0，代价为 0；每步选一个未访问的店 `v`，把边权加到当前值上，更新扩大后的集合。所有点都访问过后再接回虚拟点。每个方向花 $O(n^2 2^n)$ 时间，外层只有 $n(n-1)/2$ 个方向，状态表只留当前方向的一份。
 
-点和投影沿用 @tpl:geo 的整数向量。不要在不同方向之间直接比较 DP 算出的分子：方向向量可能长短不同，每个方向都要先除以自己的长度。任意两家店坐标不同，分母不会为零。
+投影用 @tpl:geo 的整数向量。两店位置不同，分母非零。各方向的分母可能不同，要先除再比。
 
 #code-file("/problems/intl/2023-nwerc-j/sol.cpp", title: "参考程序", note: [时间 $O(n^4 2^n)$，空间 $O(n 2^n)$])
 
