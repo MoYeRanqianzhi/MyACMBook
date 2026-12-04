@@ -31,6 +31,7 @@ book/main.typ          全书入口
 book/theme/            排版主题与代码配色
 book/chapters/         各章正文
 code/                  书中收录的代码（按章分目录）
+problems/              真题章节的题目，每题一个文件夹，可随时增删（见其中的 README）
 tests/                 代码测试
 docs/写作规范.md        内容、排版、代码与测试的约定
 ```

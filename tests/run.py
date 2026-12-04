@@ -11,6 +11,9 @@ import unicodedata
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build/tests"
+# 真题章节的每道题自成一个文件夹（题面讲解 .typ、参考程序 .cpp、测试 .test.cpp），
+# 可以随时增删，所以和书中必需的 code/ 分开存放；检查规则与 code/ 和各章正文相同。
+PROBLEMS = ROOT / "problems"
 WARNINGS = ["-Wall", "-Wextra", "-Wno-sign-compare", "-Wno-unused-parameter",
             "-Wno-unused-const-variable"]
 MODES = {"release": ["-O2"], "debug": ["-O0", "-g", "-D_GLIBCXX_DEBUG"]}
@@ -53,8 +56,9 @@ def compile_cpp(args):
 
 
 def build_and_run(src, mode, timeout):
-    # Separate build directories avoid collisions across modes and test suites.
-    out = BUILD / mode / src.parent.name
+    # Separate build directories avoid collisions across modes and test suites;
+    # the test's own path keeps problem folders apart from same-named code directories.
+    out = BUILD / mode / src.parent.relative_to(ROOT)
     out.mkdir(parents=True, exist_ok=True)
     exe = out / (src.stem + (".exe" if os.name == "nt" else ""))
     compile_cpp([*MODES[mode], *WARNINGS, relative(src), "-o", relative(exe)])
@@ -105,7 +109,7 @@ def check_sources(sources, tests):
 
     displayed = set()
     wide_lines = []
-    chapters = set((ROOT / "book/chapters").glob("*.typ"))
+    chapters = set((ROOT / "book/chapters").glob("*.typ")) | set(PROBLEMS.rglob("*.typ"))
     for src in sorted(chapters | sources):
         text = read(src)
         fence = None
@@ -163,10 +167,13 @@ def main():
     parser.add_argument("--quick", action="store_true", help="skip debug builds")
     parser.add_argument("--timeout", type=float, default=20, help="seconds per test run")
     parser.add_argument("--book", action="store_true", help="also compile the Typst book")
+    parser.add_argument("only", nargs="*", metavar="PATH",
+                        help="run only the tests under these paths (source checks still cover everything)")
     args = parser.parse_args()
 
     sources = {p for p in (ROOT / "code").rglob("*") if p.is_file()}
-    tests = sorted((ROOT / "tests").rglob("*.test.cpp"))
+    sources |= {p for p in PROBLEMS.rglob("*.cpp") if not p.name.endswith(".test.cpp")}
+    tests = sorted([*(ROOT / "tests").rglob("*.test.cpp"), *PROBLEMS.rglob("*.test.cpp")])
     BUILD.mkdir(parents=True, exist_ok=True)
     # Each replacement test pastes its Info and Tag immediately before the unmodified tree.
     lazy = read(ROOT / "code/ds/lseg.cpp")
@@ -186,6 +193,10 @@ def main():
     for src in tests:
         for mode in (["release"] if args.quick else MODES):
             jobs.append((f"{relative(src)} ({mode})", build_and_run, (src, mode, args.timeout)))
+    if args.only:
+        prefixes = [Path(p).resolve() for p in args.only]
+        jobs = [job for job in jobs
+                if any(job[2][0].is_relative_to(prefix) for prefix in prefixes)]
     # 每个 g++ 进程编译 bits/stdc++.h 要占几百 MB 内存；默认最多 4 路并行，可用环境变量 ACM_TEST_JOBS 调整。
     workers = int(os.environ.get("ACM_TEST_JOBS", "0")) or min(4, os.cpu_count() or 1)
     with ThreadPoolExecutor(max_workers=workers) as pool:

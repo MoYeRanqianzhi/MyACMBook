@@ -27,4 +27,6 @@
 #include "chapters/15-string.typ"
 #include "chapters/16-geometry.typ"
 #include "chapters/17-tricks.typ"
-#include "chapters/18-appendix.typ"
+#include "chapters/18-problems-cn.typ"
+#include "chapters/19-problems-intl.typ"
+#include "chapters/20-appendix.typ"

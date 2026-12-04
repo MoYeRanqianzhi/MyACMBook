@@ -22,7 +22,7 @@ void tableEquals(const string& text, string header, const Rows& want) {
 }
 int main() {
     filesystem::path dir = filesystem::current_path();
-    const string file = "book/chapters/18-appendix.typ";
+    const string file = "book/chapters/20-appendix.typ";
     while (!filesystem::exists(dir/file)) {
         assert(dir != dir.root_path());
         dir = dir.parent_path();

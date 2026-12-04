@@ -35,7 +35,7 @@
 #let size-small = 8.6pt
 
 // 章节数，用于把拇指索引在外侧边缘上均匀排开；增删章节时同步修改。
-#let tab-count = 18
+#let tab-count = 20
 
 // ---------- 章节辅助 ----------
 
@@ -210,6 +210,55 @@
 #let warn(body) = callout("易错", body, bar: 1.8pt, strong-tag: true)
 #let usage(body) = callout("用法", body)
 #let idea(body) = callout("思路", body)
+
+// ---------- 真题 ----------
+
+// 真题的题目信息：来源、难度和知识点各占一格，放在题目标题下面，翻到这一页先看它决定读不读。
+// level 用「签到 / 简单 / 中等 / 较难 / 困难」五档之一，limits 写时间和内存限制。
+#let problem-info(source: none, level: none, tags: none, limits: none) = block(
+  width: 100%,
+  above: 0.8em,
+  below: 1em,
+  inset: (y: 3.5pt),
+  stroke: (top: 0.45pt + ink, bottom: 0.45pt + ink),
+  {
+    set text(size: size-small)
+    set par(justify: false)
+    let item(label, body) = if body != none {
+      box[#text(font: font-display, label)#h(0.5em)#body]
+    }
+    let items = (
+      item("来源", source),
+      item("难度", level),
+      item("限制", limits),
+      item("知识点", tags),
+    ).filter(x => x != none)
+    items.join(h(1.6em))
+  },
+)
+
+// 题面：原文是英文时，先用 lang: "en" 放原文，再用默认的中文放译文，两段分开排，
+// 英文按英文规则断词和对齐。label 是左上角的标签，例如「原文」「译文」「题面」。
+#let statement(body, label: "题面", lang: "zh") = block(
+  width: 100%,
+  inset: (x: 8pt, y: 6pt),
+  stroke: 0.5pt + gray-rule,
+  radius: 2pt,
+  above: 1em,
+  below: 1em,
+  breakable: true,
+  {
+    text(font: font-display, size: size-small + 0.4pt, label)
+    v(0.2em)
+    if lang == "en" {
+      set text(lang: "en", region: none)
+      set par(justify: true)
+      body
+    } else {
+      body
+    }
+  },
+)
 
 // 复杂度标记：正文里写 #cx[$O(n log n)$]。
 #let cx(body) = box(
