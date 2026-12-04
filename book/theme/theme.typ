@@ -436,20 +436,24 @@
   // 末尾加一个 word joiner（U+2060）：小段是盒子，按 Unicode 断行规则，盒子与紧跟的「；」「：」之间
   // 可以断开，会让它们落到下一行行首。「（」后、「、」「。」「）」前本来就不断行，所以开头不加，
   // 否则「`a`、`b`」连写时「、」两侧都不能断，只能从代码中间的空格断开。
+  // 底色分段画：每个小段自带圆角底色，向两侧各多出 1.2pt；段间的空格单独画一块不外扩的直角底色。
+  // 不能整体套一层 highlight：那样空格也会外扩 1.2pt，而空格的底色画在前一段之后，
+  // 会盖住前一段最后一个字符的右边缘（空格前的字母被削掉一块）。
   show raw.where(block: false): it => {
-    highlight(
+    let shade(body, extent, radius) = highlight(
       fill: gray-fill-strong,
-      extent: 1.2pt,
+      extent: extent,
       top-edge: 0.82em,
       bottom-edge: -0.24em,
-      radius: 1.5pt,
-      text(
-        font: font-mono,
-        size: 8.8pt,
-        ligatures: false,
-        features: (calt: 0),
-        it.text.split(" ").map(w => box(w)).join(" "),
-      ),
+      radius: radius,
+      body,
+    )
+    text(
+      font: font-mono,
+      size: 8.8pt,
+      ligatures: false,
+      features: (calt: 0),
+      it.text.split(" ").map(w => box(shade(w, 1.2pt, 1.5pt))).join(shade(" ", 0pt, 0pt)),
     )
     sym.wj
   }
