@@ -104,6 +104,8 @@ for (int k = n; k > 0; k--) cnt[pi[k - 1]] += cnt[k];
 
 *为什么要逆序相加？* 扫描文本时只给停留的结点加 1，但它在 fail 链上的每个祖先也都在同一位置匹配上了，同样应该加 1。`order` 按广度优先的顺序记录非根结点，而 `fail` 总是指向深度更小的结点。所以按 `order` 逆序处理时，fail 树上的子结点总在父结点之前处理，把子结点的计数加给父结点不会遗漏。这样就不必在每个文本位置都沿 fail 链逐个加一。
 
+#diagram(include "/book/figures/ac-fail.typ", caption: [读 `aaa` 时沿实线和点线转移，再沿虚线把 `aa` 的两次停留也计入 `a`。])
+
 #block(breakable: false)[
 #code-file("/code/string/acam.cpp", prefix: "acam", title: "补全转移并按 fail 树汇总", note: [建树均摊 $O(N)$，补边 $O(26V)$，统计长为 $n$ 的文本需 $O(n + V)$])
 ]

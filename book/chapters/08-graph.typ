@@ -81,6 +81,8 @@ auto [road, air] = oneFlight(3, {{0,1,2}, {1,2,10}}, {{0,1}, {1,2}}, 0, 2);
 ]
 #warn[题目说「最多一次」时取 `min(road, air)`；说「恰好一次」时只取 `air`。对应状态到不了时，距离是 `LLONG_MAX`。]
 
+#diagram(include "/book/figures/one-flight.typ", caption: [在 A 就免费飞到 B，余下的公路要花 10；把机票留给 B 到 C，全程只花 2。])
+
 === Bellman-Ford 与 SPFA：负边与负环
 
 有负权边时，「先取出的点距离已经最优」不再成立，Dijkstra 不能用。Bellman-Ford 每一轮用所有的边各松弛一次。

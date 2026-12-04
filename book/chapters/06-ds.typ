@@ -195,6 +195,8 @@
   负数用 `(x % MOD + (ll)MOD) % MOD`。]
 #warn[乘法和加法的先后不能交换。换模数时，确认两个小于模数的数相乘不会溢出 `long long`。]
 
+#diagram(include "/book/figures/affine-push.typ", caption: [先给左边的 1 加 1，再把整段乘 2；下传只更新儿子，根的和仍是 8。])
+
 == 线段树的三种变形 <sec:segment-variants>
 
 === 找区间内第一个不小于 $x$ 的位置 <sec:seg-first>
