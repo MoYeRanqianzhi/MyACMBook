@@ -1,4 +1,5 @@
 #import "../theme/theme.typ": *
+#set table.cell(breakable: false)
 #let api = ftable.with(columns: (2.3fr, 3fr, 1fr), header: ([调用], [结果与前提], [时间]))
 
 = 算法与库函数手册 <sec:stl-library>
@@ -8,34 +9,72 @@
 下表中 `l`、`r` 是同一个序列上的迭代器，表示左闭右开区间 `[l, r)`，区间长度为 $n$。`all(v)` 是主模板中的宏，
 展开为 `v.begin(), v.end()`。`pred` 是对一个元素返回真或假的函数；`cmp(a, b)` 返回 `true` 表示 `a` 应该排在 `b` 前面。
 比较函数必须是严格弱序：两个相等的元素互相比较都要返回 `false`，所以不能用 `<=`；「排在前面」和「相等」都要满足传递性。
+表中 `It`、`Out` 分别表示输入区间的位置类型和输出位置类型，`Pair` 是 `pair<It, It>`，`D` 是迭代器的有符号距离类型；写代码时可以用 `auto` 接收。`T` 表示元素类型，`k` 表示个数。后面各节沿用这组记号。
 比较函数不满足这些要求时，`sort` 可能给出错误结果，甚至越界崩溃。除非另有说明，表中的复杂度假定比较和赋值一个元素都只需 $O(1)$。
 
 === 排序、部分排序和划分
 
+排序、部分排序和选第 `k` 小都要求随机访问迭代器。要按题目给的顺序排序，把比较函数作为最后一个参数。下面先按分数从高到低排，同分再按编号从小到大排。
+
+#block(breakable: false)[
+#code-file("/code/stl-library/sort-usage.cpp", title: "排序的常用写法")
+]
+
 #api(
-  [`sort(l, r)`、`sort(l, r, cmp)`], [默认升序，也可以传入比较函数。相等的元素不一定保持原来的先后顺序。要求随机访问迭代器], [$O(n log n)$],
-  [`stable_sort(l, r, cmp)`], [稳定排序：比较函数认为相等的元素，保持输入时的先后顺序。要求随机访问迭代器], [$O(n log n)$；内存不足时 $O(n log^2 n)$],
-  [`partial_sort(l, m, r)`], [设 `k = m - l`。把最小的 `k` 个元素按升序放到前 `k` 个位置，其余元素的顺序不确定], [$O(n log k)$],
-  [`nth_element(l, m, r)`], [执行后，`*m` 等于整体排序后这个位置上的值；它左边的元素都不大于它，右边的都不小于它，但两边内部没有排序], [平均 $O(n)$],
-  [`partition(l, r, pred)`、`is_partitioned(l, r, pred)`], [把满足条件的元素移到前面，返回第一个不满足条件的位置，不保持原顺序；判断区间是否已经这样分好], [$O(n)$],
-  [`make_heap(l, r)`、`sort_heap(l, r)`], [把区间整理成大根堆；把一个大根堆排成升序（之后就不再是堆）], [$O(n)$、$O(n log n)$],
-  [`push_heap(l, r)`、`pop_heap(l, r)`], [`push_heap`：先把新元素放在末尾，再调用它恢复堆。`pop_heap`：把堆顶换到最后一个位置，`[l, r - 1)` 仍是堆；它不删除元素，堆不能为空], [$O(log n)$],
-  [`is_sorted(l, r)`], [判断区间是否非降序。空区间和只有一个元素的区间都算有序], [$O(n)$],
+  [`void sort(l, r)`\ `void sort(l, r, cmp)`\ `void stable_sort(l, r)`\ `void stable_sort(l, r, cmp)`], [默认升序。`stable_sort` 保留等价元素的输入顺序，`sort` 不保证。`cmp(a, b)` 为真表示 `a` 应在 `b` 之前], [$O(n log n)$；稳定排序缓冲不足时 $O(n log^2 n)$],
+  [`void partial_sort(l, m, r)`\ `void partial_sort(l, m, r, cmp)`], [把应排在最前面的 `k = m - l` 项排好放在 `[l, m)`。后段顺序不定，`m` 可以是 `r`], [$O(n log k)$，$k <= 1$ 时 $O(n)$],
+  [`void nth_element(l, m, r)`\ `void nth_element(l, m, r, cmp)`], [`m` 在 `[l, r]` 中。若 `m != r`，`*m` 是整体排序后该处的值，右段没有元素应排在左段任何元素之前。两段内部不保证有序], [平均 $O(n)$],
 )
+
+#block(breakable: false)[
 #code-file("/code/stl-library/algorithm-api.cpp", title: "只输出最小的 k 个数（0 ≤ k ≤ n）", note: [平均 $O(n + k log k)$])
+]
+
+=== 按条件分组、在数组上维护堆
+
+只想把满足条件的元素移到前面，用 `partition`。反复取最大值时可以把数组当成堆；下表的堆操作要求随机访问迭代器，并且始终使用同一个比较规则。
+
+#block(breakable: false)[
+#code-file("/code/stl-library/heap-algorithm-usage.cpp", title: "划分和堆的常用写法")
+]
+
+#api(
+  [`It partition(l, r, pred)`\ `bool is_partitioned(l, r, pred)`], [把满足 `pred` 的项移到前面，返回第一个不满足的位置（全满足时为 `r`），不保持相对顺序。后者只判断是否已分好], [$O(n)$],
+  [`void make_heap(l, r)`\ `void make_heap(l, r, cmp)`\ `void sort_heap(l, r)`\ `void sort_heap(l, r, cmp)`], [建堆，或把已有的堆按同一规则排序。默认建大根堆，排好后是升序，之后不能再当堆用], [$O(n)$、$O(n log n)$],
+  [`void push_heap(l, r)`\ `void push_heap(l, r, cmp)`\ `void pop_heap(l, r)`\ `void pop_heap(l, r, cmp)`], [先在已有堆的末尾放新元素，再用 `push_heap` 恢复堆。`pop_heap` 把非空堆的堆顶换到末尾，但不删除该元素], [$O(log n)$],
+  [`bool is_sorted(l, r)`\ `bool is_sorted(l, r, cmp)`], [检查区间是否按比较规则排好。空区间和单元素区间都返回真], [$O(n)$],
+)
 
 === 查找、计数和二分
 
+无序区间可以直接查找、计数或比较；要在排序后的数组中反复查询同一个值的范围，才用后面的二分函数。`[a, b)` 是第二个区间，长度为 $m$。
+
+#block(breakable: false)[
+#code-file("/code/stl-library/find-usage.cpp", title: "顺序查找的常用写法")
+]
+
 #api(
-  [`find(l, r, x)`、`find_if(l, r, pred)`], [第一个等于 `x`、第一个满足条件的元素的位置；找不到时返回 `r`], [$O(n)$],
-  [`count(l, r, x)`、`count_if(l, r, pred)`], [等于 `x`、满足条件的元素个数。不要求有序], [$O(n)$],
-  [`all_of(l, r, pred)`、`any_of(l, r, pred)`、`none_of(l, r, pred)`], [是否全部满足、至少一个满足、全都不满足。对空区间，三者依次返回真、假、真], [$O(n)$],
-  [`adjacent_find(l, r)`、`search(l, r, a, b)`], [第一对相邻且相等的元素中前一个的位置；第一个与 `[a, b)` 完全相同的片段的起点。找不到时都返回 `r`], [$O(n)$、$O(n m)$],
-  [`equal(l, r, a, b)`、`lexicographical_compare(l, r, a, b)`], [两段是否逐个相等；前一段的字典序是否更小。两段的长度可以不同], [$O(min(n, m))$],
-  [`min_element(l, r)`、`max_element(l, r)`], [第一个最小值、第一个最大值的位置。空区间返回 `r`，这时不能用 `*` 取值], [$O(n)$],
-  [`minmax_element(l, r)`], [同时返回第一个最小值和最后一个最大值的位置；空区间返回 `{r, r}`], [$O(n)$],
-  [`lower_bound(l, r, x)`、`upper_bound(l, r, x)`], [区间必须已按升序排好。返回第一个 $>= x$、第一个 $> x$ 的位置；不存在时返回 `r`], [$O(log n)$],
-  [`equal_range(l, r, x)`、`binary_search(l, r, x)`], [区间必须已按升序排好。返回所有等于 `x` 的元素构成的区间；只判断 `x` 是否存在], [$O(log n)$],
+  [`It find(l, r, x)`\ `It find_if(l, r, pred)`], [返回第一个等于 `x` 或满足条件的位置，找不到时返回 `r`], [$O(n)$],
+  [`D count(l, r, x)`\ `D count_if(l, r, pred)`], [等于 `x` 或满足条件的元素个数，空区间返回 0], [$O(n)$],
+  [`bool all_of(l, r, pred)`\ `bool any_of(l, r, pred)`\ `bool none_of(l, r, pred)`], [是否全部满足、至少一个满足、全都不满足。空区间依次返回真、假、真], [$O(n)$],
+  [`It adjacent_find(l, r)`\ `It adjacent_find(l, r, eq)`\ `It search(l, r, a, b)`\ `It search(l, r, a, b, eq)`], [找第一对相邻相等元素中的前一个，或找第一个与 `[a, b)` 相同的片段。找不到返回 `r`，空模式串返回 `l`。`eq(x, y)` 判断两项相等], [$O(n)$、$O(n m)$],
+  [`bool equal(l, r, a)`\ `bool equal(l, r, a, eq)`\ `bool equal(l, r, a, b)`\ `bool equal(l, r, a, b, eq)`], [按 `==` 或 `eq` 逐项比相等。没有 `b` 时第二段至少要有 $n$ 项；给出两个终点时，长度不同就返回假], [$O(n)$ 或 $O(min(n,m))$],
+  [`bool lexicographical_compare(l, r, a, b)`\ `bool lexicographical_compare(l, r, a, b, cmp)`], [比字典序。第一处不等的元素决定大小；一段是另一段的前缀时，短的较小], [$O(min(n,m))$],
+  [`It min_element(l, r)`\ `It min_element(l, r, cmp)`\ `It max_element(l, r)`\ `It max_element(l, r, cmp)`], [返回第一个最小值或第一个最大值的位置。空区间返回 `r`，不能解引用], [$O(n)$],
+  [`Pair minmax_element(l, r)`\ `Pair minmax_element(l, r, cmp)`], [同时返回第一个最小值和最后一个最大值的位置。空区间返回 `{r, r}`], [$O(n)$],
+)
+
+=== 在有序数组中二分
+
+两个边界都是插入位置，不一定指向要找的值。下面用位置减 `begin()` 得到从 0 开始的下标。
+
+#block(breakable: false)[
+#code-file("/code/stl-library/bounds-usage.cpp", title: "二分的常用写法")
+]
+
+#api(
+  [`It lower_bound(l, r, x)`\ `It lower_bound(l, r, x, cmp)`\ `It upper_bound(l, r, x)`\ `It upper_bound(l, r, x, cmp)`], [升序区间中分别找第一个不小于、大于 `x` 的位置，不存在则返回 `r`。自定义顺序下，下界是首个 `!cmp(elem, x)`，上界是首个 `cmp(x, elem)`], [$O(log n)$ 次比较],
+  [`Pair equal_range(l, r, x)`\ `Pair equal_range(l, r, x, cmp)`\ `bool binary_search(l, r, x)`\ `bool binary_search(l, r, x, cmp)`], [同时返回两个边界，或只判断是否存在与 `x` 等价的值。找不到时两端相等，布尔查询返回假], [$O(log n)$ 次比较],
 )
 #tip[二分查找必须和排序用同一种顺序。`v` 按降序排列时，要写 `lower_bound(all(v), x, greater<int>())`，找到的是第一个不大于 `x` 的数。
 对 `set`、`map` 求下界时要用成员函数 `s.lower_bound(x)`：它们的迭代器只能一步一步移动，用通用的 `lower_bound` 会变成 $O(n)$。]
@@ -45,20 +84,40 @@
 把结果写到 `out` 指向的数组时，`out` 后面必须已经有足够多的元素。`reserve` 只预留空间，并没有创建元素，不能当作写入的位置；
 要往空的 `vector` 里依次追加，把 `out` 写成 `back_inserter(v)`。下表中两个输入区间的长度分别为 $n$、$m$。
 
+#block(breakable: false)[
+#code-file("/code/stl-library/reorder-usage.cpp", title: "去重和排列的常用写法")
+]
+
 #api(
-  [`unique(l, r)`、`remove(l, r, x)`、`remove_if(l, r, pred)`], [去掉相邻的重复元素、删除等于 `x` 的元素、删除满足条件的元素。留下的元素保持原来的顺序，被移到前面；函数返回新的末尾，容器长度不变], [$O(n)$],
-  [`reverse(l, r)`、`rotate(l, m, r)`], [反转区间；把 `[m, r)` 移到前面，即整体循环左移 `m - l` 位，返回原来的 `*l` 现在所在的位置], [$O(n)$],
-  [`next_permutation(l, r)`、`prev_permutation(l, r)`], [变成字典序的下一个、上一个排列，成功时返回 `true`。已经是最后一个（或第一个）排列时，变回第一个（或最后一个）并返回 `false`], [$O(n)$],
-  [`fill(l, r, x)`、`fill_n(l, k, x)`], [把区间内的元素、从 `l` 开始的 `k` 个元素都设为 `x`], [$O(n)$、$O(k)$],
-  [`copy(l, r, out)`、`copy_backward(l, r, e)`], [`copy` 从前往后复制到 `out` 开始的位置，`out` 不能在 `[l, r)` 内；`copy_backward` 从后往前复制，最后一个元素放在 `e` 的前一个位置], [$O(n)$],
-  [`copy_if(l, r, out, pred)`、`replace(l, r, x, y)`], [按原顺序复制满足条件的元素，输入和输出不能重叠；把区间内所有的 `x` 改成 `y`], [$O(n)$],
-  [`transform(l, r, out, f)`], [对每个元素 `x`，把 `f(x)` 写到对应的输出位置。`out` 可以等于 `l`，这样就是原地修改], [$O(n)$],
-  [`merge(l, r, a, b, out)`], [把两段升序区间合并成一段升序序列，重复的元素都保留。输出不能和输入重叠], [$O(n+m)$],
-  [`set_union(l, r, a, b, out)`、`set_intersection(l, r, a, b, out)`、`set_difference(l, r, a, b, out)`], [两段都必须是升序，输出不能和输入重叠。某个值在两段中分别出现 $u$、$v$ 次时，并集、交集、差集中分别有 $max(u, v)$、$min(u, v)$、$max(u - v, 0)$ 个], [$O(n+m)$],
-  [`min(x, y)`、`max(x, y)`、`clamp(x, lo, hi)`、`swap(x, y)`], [较小值、较大值、把 `x` 限制在闭区间 `[lo, hi]` 内、交换。`clamp` 要求 `lo <= hi`。前三个返回的是引用，要用普通变量保存结果，不要写 `auto& m = min(x, 1);`], [$O(1)$],
+  [`It unique(l, r)`\ `It unique(l, r, eq)`\ `It remove(l, r, x)`\ `It remove_if(l, r, pred)`], [相邻等价的只留第一个、去掉所有 `x`、去掉满足 `pred` 的元素。保留下来的项依序写回开头，返回逻辑终点，容器还没有缩短], [$O(n)$],
+  [`void reverse(l, r)`\ `It rotate(l, m, r)`], [反转区间，或把 `[m, r)` 移到前面。`rotate` 返回后半段搬完后的终点：`m == l` 时为 `r`，`m == r` 时为 `l`], [$O(n)$],
+  [`bool next_permutation(l, r)`\ `bool next_permutation(l, r, cmp)`\ `bool prev_permutation(l, r)`\ `bool prev_permutation(l, r, cmp)`], [改为下一个或上一个排列。没有下一个时恢复第一个并返回假；没有上一个时恢复最后一个并返回假。空区间也返回假], [$O(n)$],
 )
+
 #warn[`unique` 只把每个元素和它前面留下的那个元素比较，所以只能去掉*相邻*的重复。对 `{2, 1, 2, 2}` 执行后，前面留下的是 `{2, 1, 2}`，
 仍然有两个 2。要去掉所有重复，先排序，再写 `v.erase(unique(all(v)), v.end())`。]
+
+=== 复制、替换与有序区间的合并
+
+`out` 是第一个输出位置，`e` 是倒着复制时输出的终点。除了倒着复制，这张表中返回 `Out` 的函数都返回最后一次写入之后的位置；没有写入时返回传入的起点。
+
+#block(breakable: false)[
+#code-file("/code/stl-library/copy-usage.cpp", title: "复制和归并的常用写法")
+]
+
+#api(
+  [`void fill(l, r, x)`\ `Out fill_n(out, k, x)`], [把区间或从 `out` 开始的 `k` 个位置填为 `x`。`fill_n` 在 `k <= 0` 时不写入], [$O(n)$、$O(k)$],
+  [`Out copy(l, r, out)`\ `Out copy_backward(l, r, e)`], [前者向后写，`out` 不能在 `[l, r)` 内。后者向前写到 `e` 之前，返回输出的开头，`e` 不能在 `(l, r]` 内], [$O(n)$],
+  [`Out copy_if(l, r, out, pred)`\ `void replace(l, r, x, y)`], [按原顺序复制满足条件的元素，输入输出不能重叠；把区间内的 `x` 全部改为 `y`], [$O(n)$],
+  [`Out transform(l, r, out, f)`\ `Out transform(l, r, a, out, op)`], [逐项写出 `f(x)`，或把两段的对应项 `x`、`y` 变成 `op(x, y)`。从 `a` 开始至少有 $n$ 项。`out == l` 时原地修改], [$O(n)$],
+  [`Out merge(l, r, a, b, out)`\ `Out merge(l, r, a, b, out, cmp)`], [合并两段按同一规则排好的输入，保留所有重复项。归并和下面三种集合运算的输出都不能和输入重叠], [$O(n+m)$],
+  [`Out set_union(l, r, a, b, out)`\ `Out set_union(l, r, a, b, out, cmp)`], [求有序区间的并集。值在两段中各有 $u,v$ 份，就输出 $max(u,v)$ 份], [$O(n+m)$],
+  [`Out set_intersection(l, r, a, b, out)`\ `Out set_intersection(l, r, a, b, out, cmp)`], [交集输出 $min(u,v)$ 份。两段必须按相同的规则排好], [$O(n+m)$],
+  [`Out set_difference(l, r, a, b, out)`\ `Out set_difference(l, r, a, b, out, cmp)`], [从第一段扣掉第二段，输出 $max(u-v,0)$ 份。两段必须按相同的规则排好], [$O(n+m)$],
+  [`const T& min(x, y)`\ `const T& min(x, y, cmp)`\ `const T& max(x, y)`\ `const T& max(x, y, cmp)`], [取较小值或较大值，两项等价时返回第一项的引用。有临时参数时用普通变量存结果，以免引用悬空], [$O(1)$],
+  [`T min({x, y, z})`\ `T min({x, y, z}, cmp)`\ `T max({x, y, z})`\ `T max({x, y, z}, cmp)`], [从非空初值列表中选出一个值并复制返回，所有项的类型要一致], [按列表长度],
+  [`const T& clamp(x, lo, hi)`\ `const T& clamp(x, lo, hi, cmp)`\ `void swap(x, y)`], [把 `x` 限制在闭区间 `[lo, hi]`，要求上界不排在下界之前。返回引用，有临时参数时要复制结果。`swap` 交换两个值], [标量 $O(1)$],
+)
 
 == 组合用法：离散化、区间计数、枚举排列 <sec:stl-idioms>
 
@@ -66,79 +125,109 @@
 要统计有多少个数落在闭区间 `[lo, hi]` 内，就在*保留了重复元素*的有序数组上查两个边界，再相减。两种做法都靠二分，
 但统计个数时不能用去重后的数组。
 
+#block(breakable: false)[
+#code-file("/code/stl-library/idioms-usage.cpp", title: "离散化的常用写法")
+]
+
 #code-file("/code/stl-library/idioms-api.cpp", title: "三个可以直接调用的组合用法")
 #usage[`ranks({8, -2, 8, 5})` 得到 `{2, 0, 2, 1}`，耗时 $O(n log n)$。`rangeCount({1, 2, 2, 5}, 2, 4)` 得到 2，每次查询 $O(log n)$。
 `permutations({1, 1, 2}, visit)` 依次把 112、121、211 三种排列交给 `visit`，生成每一种最多需要 $O(n)$。]
 
 == numeric：求和、前缀和与 gcd <sec:stl-numeric>
 
+`init` 决定累加器类型，`op` 是二元运算，`out` 是第一个输出位置。要把 `int` 数组的总和算成 `ll`，只需从 `0LL` 开始；求前缀和却要先把输入元素换成 `ll`。
+
+#block(breakable: false)[
+#code-file("/code/stl-library/numeric-usage.cpp", title: "数值算法的常用写法")
+]
+
 #api(
-  [`accumulate(l, r, 0LL)`], [从左到右求和，空区间返回初值。求和用的类型由初值决定：初值写 `0` 就按 `int` 计算，溢出后再赋给 `ll` 也没用], [$O(n)$],
-  [`iota(l, r, x)`], [依次填入 `x`、`x + 1`、`x + 2`……], [$O(n)$],
-  [`partial_sum(l, r, out)`、`adjacent_difference(l, r, out)`], [写出前缀和、相邻两项的差；两者输出的第一项都等于输入的第一项。`out` 可以等于 `l`], [$O(n)$],
-  [`inner_product(l, r, a, 0LL)`], [与从 `a` 开始的序列求点积。每一项先按元素的类型相乘再累加，所以两个 `int` 的乘积仍可能溢出；需要时先把一个序列存成 `ll`], [$O(n)$],
-  [`gcd(a, b)`、`lcm(a, b)`], [最大公约数、最小公倍数，结果非负。`gcd(0, 0)` 为 0；只要有一个数是 0，`lcm` 就是 0], [$O(log max(|a|, |b|))$],
-  [`midpoint(a, b)`], [两个整数的中点，不会因为先求和而溢出。和为奇数时，结果偏向 `a`], [$O(1)$],
+  [`A accumulate(l, r, init)`\ `A accumulate(l, r, init, op)`], [从左到右累加，`A` 是初值的类型。可用 `op(acc, x)` 代替加法。空区间返回 `init`], [$O(n)$],
+  [`void iota(l, r, x)`], [从 `x` 开始依次填入连续的值，每写一项就把当前值加 1], [$O(n)$],
+  [`Out partial_sum(l, r, out)`\ `Out partial_sum(l, r, out, op)`\ `Out adjacent_difference(l, r, out)`\ `Out adjacent_difference(l, r, out, op)`], [写出前缀和或相邻差，首项都照抄。自定运算分别接收（累积值，当前项）、（当前项，前一项）。可原地写，返回输出终点，空输入返回 `out`], [$O(n)$],
+  [`A inner_product(l, r, a, init)`\ `A inner_product(l, r, a, init, add, mul)`], [从 `init` 起把对应项先乘后加，第二段从 `a` 起至少有 $n$ 项。`0LL` 不会把两个 `int` 的乘法变宽，至少一个乘数要先转成 `ll`。自定义时用 `add(acc, mul(x, y))`], [$O(n)$],
+  [`C gcd(a, b)`\ `C lcm(a, b)`], [返回两种整数的公共类型 `C`。最大公约数、最小公倍数都非负；`gcd(0, 0)` 为 0，任一参数为 0 时最小公倍数为 0], [$O(log max(abs(a),abs(b)))$],
+  [`T midpoint(a, b)`], [同类型整数的中点，不先算 `a + b`，不会因加法溢出。和是奇数时向 `a` 取整], [$O(1)$],
 )
 `gcd` 和 `lcm` 要求两个数的绝对值都能表示出来，`lcm` 的结果也要装得下，所以 `gcd(LLONG_MIN, 0LL)` 这样的调用不行。
 `partial_sum` 累加时用的是*输入*元素的类型，而不是输出的类型。
 
+#block(breakable: false)[
 #code-file("/code/stl-library/numeric-api.cpp", title: "首项为 0 的 long long 前缀和")
+]
 #usage[`prefixSums({4, -2, 7})` 得到 `{0, 4, 2, 9}`；下标在 `[1, 3)` 内的元素之和是 `9 - 4 = 5`。]
 
 == cmath：取整、距离和角度 <sec:stl-cmath>
 
-下表的函数都按浮点数计算，结果是近似值，复杂度都可以看成 $O(1)$。三角函数的角度单位都是弧度，圆周率可以用 `numbers::pi_v<long double>`（C++20）。
+表中的 `F` 表示 `float`、`double` 或 `long double`，这里的 `x`、`y`、`z` 都取同一浮点类型。除整数绝对值、转成整数和返回布尔值的函数外，结果仍是浮点数。三角函数的角度单位都是弧度，圆周率可以用 `numbers::pi_v<long double>`（C++20）。
+
+#block(breakable: false)[
+#code-file("/code/stl-library/cmath-usage.cpp", title: "取整和开方的常用写法")
+]
 
 #api(
-  [`abs(x)`、`fabs(x)`], [绝对值。`abs` 按参数类型返回整数或浮点数，`fabs` 总是返回浮点数。`abs(INT_MIN)` 装不下，结果没有定义], [$O(1)$],
-  [`floor(x)`、`ceil(x)`、`trunc(x)`], [向下取整、向上取整、向零取整，返回的仍是浮点数。`floor(-1.2)` 是 −2，`trunc(-1.2)` 是 −1], [$O(1)$],
-  [`round(x)`、`llround(x)`], [四舍五入，正好在中间时远离零取整。`round` 返回浮点数，`llround` 返回 `long long`（结果要装得下）], [$O(1)$],
-  [`sqrt(x)`、`cbrt(x)`、`hypot(x, y)`], [平方根（要求 $x >= 0$）、立方根（$x$ 可以为负）、$sqrt(x^2 + y^2)$。`hypot` 不会在计算平方和时溢出], [$O(1)$],
-  [`pow(x, y)`、`exp(x)`], [$x^y$、$e^x$。底数为负、指数不是整数时 `pow` 没有实数结果，负数开立方要用 `cbrt`。整数的幂和模幂要自己写快速幂，不要用浮点的 `pow`], [$O(1)$],
-  [`log(x)`、`log2(x)`、`log10(x)`], [以 $e$、2、10 为底的对数，要求 $x > 0$], [$O(1)$],
-  [`sin(x)`、`cos(x)`、`tan(x)`], [正弦、余弦、正切。$x$ 接近 $pi \/ 2$ 的奇数倍时，`tan` 的误差会很大], [$O(1)$],
-  [`asin(x)`、`acos(x)`、`atan2(y, x)`], [反正弦、反余弦要求 $-1 <= x <= 1$。`atan2(y, x)` 返回向量 $(x, y)$ 的角度，范围 $(-pi, pi]$；注意 `y` 在前], [$O(1)$],
-  [`atan(x)`、`log1p(x)`、`expm1(x)`], [反正切、$ln(1 + x)$（要求 $x > -1$）、$e^x - 1$。$x$ 很接近 0 时，后两个比直接写 `log(1 + x)`、`exp(x) - 1` 准确得多], [$O(1)$],
-  [`fmod(x, y)`、`isfinite(x)`、`isnan(x)`], [浮点数取余，结果与 `x` 同号（`y` 不能为 0）；是否是有限数；是否是 NaN], [$O(1)$],
+  [`I abs(i)`\ `F abs(x)`\ `F fabs(x)`], [`i` 是有符号整数（`int`、`long` 或 `ll`），整数绝对值必须装得下。浮点绝对值保持原浮点类型], [$O(1)$],
+  [`F floor(x)`\ `F ceil(x)`\ `F trunc(x)`], [向下、向上、向零取整，返回的仍是浮点数。`floor(-1.2)` 是 −2，`trunc(-1.2)` 是 −1], [$O(1)$],
+  [`F round(x)`\ `ll llround(x)`], [取最近整数，正好一半时向远离 0 的方向取整。`llround` 的结果要在 `ll` 范围内], [$O(1)$],
+  [`F sqrt(x)`\ `long double sqrtl(x)`\ `F cbrt(x)`\ `F hypot(x, y)`\ `F hypot(x, y, z)`], [平方根要求非负，立方根可以对负数求。`hypot` 求二维或三维向量的长度，避免先平方造成不必要的溢出], [$O(1)$],
+  [`F pow(x, y)`\ `F exp(x)`], [计算 $x^y$、$e^x$。负底数的非整数次幂没有实数结果，开立方用 `cbrt`。整数幂和模幂不要用 `pow`], [$O(1)$],
+  [`F log(x)`\ `F log2(x)`\ `F log10(x)`], [以 $e$、2、10 为底的对数，实数计算要求 $x > 0$], [$O(1)$],
+  [`F sin(x)`\ `F cos(x)`\ `F tan(x)`], [正弦、余弦、正切。接近 $pi \/ 2$ 的奇数倍时，正切对角度误差很敏感], [$O(1)$],
+  [`F asin(x)`\ `F acos(x)`\ `F atan(x)`\ `F atan2(y, x)`], [前两者的自变量在 $[-1, 1]$ 内。`atan2` 的纵坐标在前，考虑象限，结果在 $[-pi, pi]$ 内], [$O(1)$],
+  [`F log1p(x)`\ `F expm1(x)`], [分别求 $ln(1+x)$（$x > -1$）和 $e^x-1$。当 $x$ 接近 0 时比自己先加或减 1 更准确], [$O(1)$],
+  [`F fmod(x, y)`\ `bool isfinite(x)`\ `bool isnan(x)`], [浮点余数与 `x` 同号，要求 `y != 0`；判断是否有限，或是否为 NaN], [$O(1)$],
 )
+#block(breakable: false)[
 #code-file("/code/stl-library/cmath-api.cpp", title: "整数平方根，保证 r² ≤ n < (r+1)²")
+]
 #warn[浮点数转成整数时向零截断。截断后的值装不下，或者原来是 NaN、无穷大时，结果没有定义。整数转成浮点数也可能丢掉低位：
 例如一个比完全平方数小 1 的大整数，`sqrt` 可能被舍入成那个完全平方数的平方根，所以开方后要像上面的代码一样用整数修正。]
 
-#pagebreak(weak: true)
 == cstring 和 cctype：字节与字符 <sec:stl-cstring>
 
 以 `mem` 开头的函数，长度参数都是*字节数*。以 `str` 开头的函数处理以 `\0` 结尾的 C 风格字符串，遇到第一个 `\0` 就停止。
 下表中 `dst` 必须有足够的空间，`src` 中要读的字节也必须都存在。
 
+#block(breakable: false)[
+#code-file("/code/stl-library/cstring-usage.cpp", title: "字节和字符的常用写法")
+]
+
 #api(
-  [`memset(dst, x, n)`], [把 `n` 个字节都设成 `x`（只取 `x` 的低 8 位）。所以 `memset(a, 1, sizeof a)` 不能把 `int` 数组的元素设成 1], [$O(n)$],
-  [`memcpy(dst, src, n)`、`memmove(dst, src, n)`], [复制 `n` 个字节；两段内存可能重叠时只能用 `memmove`。不要用它们复制 `string`、`vector` 这类对象], [$O(n)$],
-  [`memcmp(a, b, n)`], [把字节当作无符号数，按字典序比较，只看结果的正负或零。它不等于整数数组按数值比较的结果], [$O(n)$],
-  [`strlen(s)`、`strcmp(s, t)`], [`\0` 之前的字节数；按字节比较两个串，只看结果的正负或零], [$O(n)$、$O(min(n, m))$],
-  [`strcpy(dst, src)`、`strchr(s, c)`、`strstr(s, t)`], [连同 `\0` 一起复制整个串（两段不能重叠）；找字符 `c` 第一次出现的位置、找子串 `t` 第一次出现的位置，返回指针，找不到时返回 `nullptr`], [`strstr` 最坏 $O(n m)$，其余 $O(n)$],
-  [`isdigit(c)`、`isalpha(c)`、`isalnum(c)`、`isspace(c)`], [是否是数字、字母、字母或数字、空白字符。为真时返回非零值，不一定是 1], [$O(1)$],
-  [`islower(c)`、`isupper(c)`、`tolower(c)`、`toupper(c)`], [是否是小写、大写字母；转成小写、大写。转换结果是 `int`，不是字母时原样返回], [$O(1)$],
+  [`void* memset(dst, x, n)`\ `void* memcpy(dst, src, n)`\ `void* memmove(dst, src, n)`], [均返回 `dst`。第一种把 `n` 个字节各设成 `x` 的低 8 位，不是给每个整数赋值。后两种复制 `n` 字节，重叠时只能用 `memmove`。不能这样复制 `string` 等对象], [$O(n)$],
+  [`int memcmp(a, b, n)`], [比较前 `n` 个字节，把字节视作无符号数。只看返回值的正负或零，不等于按整数值比较数组], [$O(n)$],
+  [`size_t strlen(s)`\ `int strcmp(s, t)`], [从 `s` 到第一个空字符之前的字节数；按字节比较两个串的字典序，只看正负或零], [$O(n)$、$O(min(n,m))$],
+  [`char* strcpy(dst, src)`], [把 `src` 连同终止符复制到 `dst`，两者不能重叠。返回 `dst`], [按源串长度],
+  [`char* strchr(s, c)`\ `const char* strchr(s, c)`\ `char* strstr(s, t)`\ `const char* strstr(s, t)`], [找字符或子串首次出现的位置，找不到返回 `nullptr`。按 C++ 标准，只读输入返回 `const char*`。有些 MinGW 头文件仍返回 `char*`，也不能借它修改只读输入。空模式串匹配开头，可用 `strchr` 找终止符], [字符 $O(n)$，子串 $O(n m)$],
+  [`int isdigit(c)`\ `int isalpha(c)`\ `int isalnum(c)`\ `int isspace(c)`], [判断数字、字母、字母或数字、空白。`c` 是 `int`，只能传 `EOF` 或 `unsigned char` 可表示的值。返回非零才表示真，不保证为 1], [$O(1)$],
+  [`int islower(c)`\ `int isupper(c)`\ `int tolower(c)`\ `int toupper(c)`], [前两种判断大小写，后两种转为小写、大写。无需转换时原样返回。参数的范围同上], [$O(1)$],
 )
+#block(breakable: false)[
 #code-file("/code/stl-library/cstring-api.cpp", title: "统计数字字符，移动有重叠的字节区间")
+]
 #usage[`countDigits("A9-2")` 返回 2。执行 `char s[] = "abcde"; dropPrefix(s, 2);` 后，`s` 变成 `"cde"`。源和目标在同一个数组里，
 有重叠，所以要用 `memmove`，并且把末尾的 `\0` 一起移过去。]
 #warn[字符分类和大小写转换函数的参数只能是 `EOF` 或 `unsigned char` 范围内的值。参数是 `char` 时，先转成 `unsigned char`；
 用 `getchar()` 读入时，用 `int` 保存结果，才能区分 `EOF`。这些函数不认识 UTF-8 编码的汉字。]
 
-#pagebreak(weak: true)
 == 字符串与数值转换 <sec:stl-convert>
 
+若数字后面可能跟单位，用 `size_t` 记下第一个未读字符的位置。多个字段共享一行时，先用 `getline` 读完整行，再建字符串流。
+
+#block(breakable: false)[
+#code-file("/code/stl-library/convert-usage.cpp", title: "转换和字符串流的常用写法")
+]
+
 #api(
-  [`stoi(s, &p, base)`、`stoll(s, &p, base)`], [跳过开头的空白，读入可选的正负号和数字，返回 `int` 或 `long long`。`size_t p` 记录读到了哪里，整个串都读完时 `p` 等于串长。`base` 默认是 10；后两个参数可以省略], [$O(n)$],
-  [`stod(s, &p)`], [读入一个浮点数，后面可以有其他字符。三个函数在开头没有数字时都抛出 `invalid_argument`，超出范围时抛出 `out_of_range`], [$O(n)$],
-  [`to_string(x)`], [把整数转成十进制字符串，负数带负号。浮点数不要用它输出，它没法控制小数位数], [$O(d)$，$d$ 为位数],
-  [`istringstream in(s)`、`in >> x`、`getline(in, t, ',')`], [像读输入一样从字符串中读取。`>>` 会跳过前面的空白；`getline` 读到分隔符为止，分隔符读掉但不存入 `t`。读完后要检查是否读取成功], [与读入的长度成正比],
-  [`stringstream ss(s)`、`ss.clear()`、`ss.str(t)`], [重复使用同一个流时，先用 `clear()` 清除读完或失败的状态，再用 `str(t)` 换成新的字符串。只换字符串而不清除状态，后面的读取都会失败], [与新串的长度成正比],
-  [`ostringstream out`、`out << x`、`out.str()`], [像输出一样写进字符串，最后用 `str()` 取出结果。`stringstream` 既能读也能写], [与写入的长度成正比],
+  [`int stoi(s)`\ `int stoi(s, pos)`\ `int stoi(s, pos, base)`\ `ll stoll(s)`\ `ll stoll(s, pos)`\ `ll stoll(s, pos, base)`], [跳过前导空白，读可选正负号及数字。`pos` 传 `size_t` 变量的地址或 `nullptr`，`base` 默认 10。例如 `stoi("1f", nullptr, 16)` 返回 31], [$O(n)$],
+  [`double stod(s)`\ `double stod(s, pos)`], [读取浮点数，`pos` 的含义同上。这三种转换都允许后缀；没有数字时抛 `invalid_argument`，越界时抛 `out_of_range`], [$O(n)$],
+  [`string to_string(x)`], [把整数变成十进制字符串，负数带负号。浮点数要自己控制小数位数时用流], [按输出长度],
+  [`istringstream in(s);`\ `istream& in >> x`\ `istream& getline(in, t)`\ `istream& getline(in, t, c)`], [从 `s` 开始读取。`>>` 跳过开头的空白（默认设置）。`getline` 默认以换行为界，读掉分隔符但不写入 `t`。把读操作放进循环条件即可检查是否成功], [按读取长度],
+  [`stringstream ss(s);`\ `void ss.clear()`\ `void ss.str(t)`], [用另一段文本重新开始读：先清除结束或失败状态，再换成 `t`。两步不能只做后一步], [重设字符串按长度],
+  [`ostringstream out;`\ `ostream& out << x`\ `string out.str()`], [像向 `cout` 输出一样拼字符串，再用 `str()` 取得副本。`stringstream` 的读写两端都能用], [按写入或复制长度],
 )
+#block(breakable: false)[
 #code-file("/code/stl-library/convert-api.cpp", title: "严格地读入一个十进制 long long")
+]
 #usage[`stoi("12kg")` 返回 12，而 `parseDecimal("12kg")` 返回 `nullopt`。`base` 可以是 2 到 36；写 0 时自动识别：
 以 `0x` 开头按十六进制，以 `0` 开头按八进制。]
 
@@ -147,62 +236,78 @@
 这些函数处理的是一个完整的整数的二进制位。下表以 32 位的 `unsigned int u` 和 64 位的 `unsigned long long v` 为例，
 所有操作都是 $O(1)$。参数的高 32 位可能不为 0 时，必须用带 `ll` 的版本，否则高位会被截掉。
 
+#block(breakable: false)[
+#code-file("/code/stl-library/bit-usage.cpp", title: "位运算的常用写法")
+]
+
 #api(
-  [`__builtin_popcount(u)`、`__builtin_popcountll(v)`], [二进制中 1 的个数；参数为 0 时返回 0], [$O(1)$],
-  [`__builtin_ctz(u)`、`__builtin_ctzll(v)`], [末尾有几个连续的 0，也就是最低的 1 所在的位的下标。参数为 0 时没有定义], [$O(1)$],
-  [`__builtin_clz(u)`、`__builtin_clzll(v)`], [开头有几个连续的 0（按 32 位或 64 位计算）。参数为 0 时没有定义], [$O(1)$],
-  [`__lg(u)`、`__lg(v)`], [最高的 1 所在的位的下标，即 $floor(log_2 x)$；32 位和 64 位都写 `__lg`。参数必须为正，传 0 的结果不可靠], [$O(1)$],
-  [`popcount(v)`、`countr_zero(v)`、`countl_zero(v)`], [C++20 的标准写法，参数必须是无符号整数。参数为 0 时，依次返回 0、位数、位数], [$O(1)$],
-  [`bit_width(v)`、`has_single_bit(v)`], [写出这个数需要几位、它是不是 2 的幂。参数为 0 时分别得到 0 和 `false`], [$O(1)$],
-  [`bit_floor(v)`、`bit_ceil(v)`], [不超过 `v` 的最大的 2 的幂、不小于 `v` 的最小的 2 的幂；参数为 0 时分别得到 0、1。`bit_ceil` 的结果必须能用参数的类型表示], [$O(1)$],
-  [`rotl(v, k)`、`rotr(v, k)`], [循环左移、循环右移 `k` 位：从一端移出的位从另一端补回来，这和普通的移位不同], [$O(1)$],
+  [`int __builtin_popcount(u)`\ `int __builtin_popcountll(v)`], [数 1 的个数。参数为 0 时返回 0], [$O(1)$],
+  [`int __builtin_ctz(u)`\ `int __builtin_ctzll(v)`\ `int __builtin_clz(u)`\ `int __builtin_clzll(v)`], [数低位、高位连续的 0。`ctz` 也是最低的 1 所在的下标。参数为 0 时结果没有定义], [$O(1)$],
+  [`unsigned __lg(u)`\ `ull __lg(v)`], [libstdc++ 的函数，返回最高的 1 所在的下标。只对正数使用，返回类型随参数类型], [$O(1)$],
+  [`int popcount(v)`\ `int countr_zero(v)`\ `int countl_zero(v)`], [标准函数接受无符号整数，返回 1 的个数、低位和高位连续的 0 的个数。参数为 0 时依次得到 0、类型位数、类型位数], [$O(1)$],
+  [`int bit_width(v)`\ `bool has_single_bit(v)`], [表示这个数需要几位、是否为 2 的幂。参数为 0 时分别得到 0 和假], [$O(1)$],
+  [`U bit_floor(v)`\ `U bit_ceil(v)`], [向下或向上取最近的 2 的幂，`U` 就是参数的无符号类型。参数为 0 时得到 0 或 1；上取整的结果必须装得下], [$O(1)$],
+  [`U rotl(v, k)`\ `U rotr(v, k)`], [循环左移、右移，移出的位从另一端补回。`k` 是 `int`，负数表示反方向旋转], [$O(1)$],
 )
+#block(breakable: false)[
 #code-file("/code/stl-library/bit-api.cpp", title: "只访问掩码中为 1 的位", note: [每个 1 访问一次])
+]
 #usage[`setBits(40)` 得到 `{3, 5}`。要得到第 40 位为 1 的掩码，写 `1ULL << 40`；写成 `1 << 40` 时，`1` 是 `int`，移位结果没有定义。
 普通移位的位数必须非负，并且小于这个类型的位数。]
 
 == random 与 chrono：随机数和计时 <sec:stl-random>
 
 随机数引擎要在循环外面创建一次，不要每次用时都新建。对拍时固定种子，出错的数据才能重现。测量耗时要用 `steady_clock`，
-它不会因为系统调整时间而倒退。表中假定已经写了 `using namespace std::chrono; using Ms = milliseconds;`。
+它不会因为系统调整时间而倒退。表中的 `Clock` 是 `chrono::steady_clock`，`Ms` 是 `chrono::milliseconds`。
+
+#block(breakable: false)[
+#code-file("/code/stl-library/random-usage.cpp", title: "随机数和计时的常用写法")
+]
 
 #api(
-  [`mt19937 g(seed)`、`mt19937_64 h(seed)`、`g()`、`h()`], [用种子创建引擎；每次调用产生一个 32 位或 64 位的随机数。种子相同时，产生的序列也相同], [每次均摊 $O(1)$],
-  [`uniform_int_distribution<int>(a, b)(g)`], [在闭区间 `[a, b]` 内等概率地取一个整数，要求 `a <= b`。不要用 `g() % n` 代替，那样不是等概率], [期望 $O(1)$],
-  [`uniform_real_distribution(a, b)(g)`], [在 `[a, b)` 内均匀地取一个实数，要求 `a < b`], [$O(1)$],
-  [`shuffle(l, r, g)`], [随机打乱区间，每一种排列出现的概率相同。要求随机访问迭代器], [$O(n)$],
-  [`steady_clock::now()`、`duration_cast<Ms>(dt)`、`ms.count()`], [取当前时刻；两个时刻相减得到时长 `dt`，转成毫秒 `ms`；取出毫秒数（不足 1 毫秒的部分舍去）], [$O(1)$],
+  [`mt19937 g(seed);`\ `mt19937_64 h(seed);`\ `mt19937::result_type g()`\ `mt19937_64::result_type h()`], [用整数种子初始化引擎；每次调用分别产生 32 位、64 位随机值。相同引擎、相同种子产生相同序列], [每次均摊 $O(1)$],
+  [`using Die = uniform_int_distribution<int>;`\ `Die pick(a, b);`\ `int pick(g)`], [在闭区间 `[a, b]` 均匀取一个整数，要求 `a <= b`。区间类型换成 `ll` 就用 `uniform_int_distribution<ll>`], [期望 $O(1)$],
+  [`using Real = uniform_real_distribution<double>;`\ `Real sample(a, b);`\ `double sample(g)`], [在 `[a, b)` 上抽取实数，实际使用时取 `a < b`。两个分布都以引擎 `g` 为参数，更新同一个引擎的状态], [$O(1)$],
+  [`void shuffle(l, r, g)`], [随机打乱 `[l, r)`，每种排列等概率，要求随机访问迭代器。空区间不变], [$O(n)$],
+  [`Clock::time_point Clock::now()`\ `Ms duration_cast<Ms>(dt)`\ `Ms::rep ms.count()`], [取单调时钟当前时刻。两个时刻相减得到时长 `dt`，转为整毫秒 `ms` 后取出计数，不足一毫秒向零截断], [$O(1)$],
 )
 #block(breakable: false)[
 #code-file("/code/stl-library/random-api.cpp", title: "不放回地抽取 k 个编号（0 ≤ k ≤ n）")
 ]
 #usage[执行 `mt19937 g(42); auto v = sampleIds(5, 3, g);` 后，`v` 中是三个不同的编号，都在 0 到 4 之间。计时的写法如下：
 ```cpp
+using namespace std::chrono;
 auto t0 = steady_clock::now();
 // 运行要测的代码
-auto ms = duration_cast<Ms>(steady_clock::now() - t0);
+auto ms = duration_cast<milliseconds>(steady_clock::now() - t0);
 cerr << ms.count() << " ms\n";
 ```
 ]
 
-#pagebreak(weak: true)
 == pb_ds：排名树、哈希表和可并堆 <tpl:pbds>
 
 GCC 的标准库还额外提供了一些容器，统称 pb_ds。主模板的 `<bits/stdc++.h>` 不包含它们，要把下面的 `#include` 一起抄上。
-如果需要一边插入、删除，一边查询「有多少个数比 `x` 小」或「第 $k$ 小的数是多少」，就用下面这棵能求排名的平衡树。
+如果需要一边插入、删除，一边查询「有多少个数比 `x` 小」或「第 $k$ 小的数是多少」，就用下面这棵能求排名的平衡树。先抄本节的 `ordered_set`、`Counts` 和 `MeldHeap` 类型定义，再把常用写法放进函数里。
 
+#block(breakable: false)[
+#code-file("/code/stl-library/pbds-usage.cpp", title: "排名树与可并堆的常用写法")
+]
+
+#block(breakable: false)[
 #code-file("/code/stl-library/pbds.cpp", prefix: "pbds", title: "支持排名的有序集合")
+]
 #api(
-  [`s.insert(x)`、`s.erase(x)`], [插入、按值删除。它和 `set` 一样不保存重复的值，重复插入不会增加元素个数], [$O(log n)$],
-  [`s.order_of_key(x)`], [严格小于 `x` 的元素个数。`x` 本身不必在集合中], [$O(log n)$],
-  [`s.find_by_order(k)`], [第 `k` 小的元素的位置，`k` 从 0 开始；`k >= s.size()` 时返回 `s.end()`], [$O(log n)$],
-  [`cnt[x]`、`cnt.find(x)`、`cnt.erase(x)`], [`gp_hash_table` 的用法和 `unordered_map` 一样：按键取值（键不存在时插入）、查找（找不到时返回 `end()`）、按键删除], [平均 $O(1)$，最坏 $O(n)$],
-  [`a.push(x)`、`a.top()`、`a.pop()`], [配对堆：插入、读最大值、删除最大值；后两个要求堆不为空], [$O(1)$、$O(1)$、均摊 $O(log n)$],
-  [`a.join(b)`、`a.empty()`], [把同类型的配对堆 `b` 合并进 `a`，之后 `b` 为空；判断是否为空。不能把一个堆合并进它自己], [$O(1)$],
+  [`ordered_set<T> s;`\ `pair<It, bool> s.insert(x)`\ `bool s.erase(x)`], [建空排名树。插入返回位置和是否真的插入；按键删除返回是否删到。单纯用值作键不会保留重复项], [建空树 $O(1)$，增删 $O(log n)$],
+  [`size_t s.order_of_key(x)`\ `It s.find_by_order(k)`], [严格小于 `x` 的元素个数；下标为 `k` 的元素的位置。下标从 0 开始，`k >= s.size()` 时返回 `s.end()`], [$O(log n)$],
+  [`Counts cnt;`\ `int& cnt[x]`\ `Point cnt.find(x)`\ `bool cnt.erase(x)`], [`Counts` 是下方的整数哈希表。`[]` 在键不存在时插入 0；查找返回位置，找不到返回 `end()`；按键删除返回是否删到。`Point` 是 `Counts::point_iterator`], [按键平均 $O(1)$，最坏 $O(n)$],
+  [`MeldHeap a, b;`\ `Handle a.push(x)`\ `const int& a.top()`\ `void a.pop()`], [配对堆默认取最大值。插入返回指向新元素的句柄（`MeldHeap::point_iterator`）；读取、删除堆顶都要求非空], [插入和读取 $O(1)$，删除均摊 $O(log n)$],
+  [`void a.join(b)`\ `bool a.empty()`], [把同类型的 `b` 合进 `a`，之后 `b` 为空。不能自己合并自己。`empty` 判断是否为空], [$O(1)$],
 )
 #usage[`ordered_set<pii> s; s.insert({5, 0}); s.insert({5, 1});` 用不同的编号保存了两个 5。编号都非负且互不相同时，
 `s.order_of_key({5, -1})` 恰好是小于 5 的元素个数。不要把比较函数换成 `less_equal` 来保存重复的值，那样查找和删除都会出错。]
+#block(breakable: false)[
 #code-file("/code/stl-library/pbds-api.cpp", title: "哈希表 gp_hash_table 与可合并的大根堆")
+]
 #usage[执行 `Counts cnt; ++cnt[7];` 后，键 7 的计数是 1。`MeldHeap a, b;` 放入元素后，`meldMax(a, b)` 返回合并后的最大值，两个堆都为空时返回 `nullopt`。
 配对堆的类型要写全 `__gnu_pbds::priority_queue`，否则会和标准库的 `priority_queue` 混淆。整数键需要防构造数据时，
 把 @tpl:chash 的 `SafeHash` 作为 `gp_hash_table` 的第三个模板参数。]
