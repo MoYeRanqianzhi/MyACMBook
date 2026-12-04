@@ -149,6 +149,15 @@ $n$ 的所有约数 $d$ 的 $mu(d)$ 之和，在 $n = 1$ 时是 1，在 $n > 1$ 
 例如执行 `sieve(4); auto u = mobius(minp); vector<ll> s(5); partial_sum(all(u), s.begin());` 之后，`coprimePairs(3, 4, s)` 返回 9。
 前缀和数组的 `s[0]` 必须是 0。]
 
+=== 按最大公约数统计下标对 <tpl:pair-gcd>
+
+给定 $n$ 个不超过 $M$ 的正整数，先统计每个值出现几次。把 $d$ 的所有倍数的频数加起来得到 $c$，其中任选两个下标，gcd 都是 $d$ 的倍数。从大到小枚举 $d$，从 $binom(c,2)$ 中扣掉 gcd 恰好是 $2d,3d,dots$ 的数对，剩下的 gcd 就恰好等于 $d$。
+#block(breakable: false)[
+#code-file("/code/number-theory/pair-gcd.cpp", title: "从倍数的计数还原精确计数", note: [时间 $O(n + M log M)$，空间 $O(M)$])
+]
+#usage[`auto f = pairGcd({2,4,4}, 4);` 得到 `f[2] == 2`、`f[4] == 1`。`f[d]` 只数下标不同的无序对，同一对不分先后；`f[0]` 不用。]
+#warn[不能先把相同的值去重，两个 4 本身就是一对。即使最后要除以 2，计算 $c(c-1)$ 之前也要用 `ll`。]
+
 == 杜教筛：积性函数的前缀和 <sec:math-du>
 
 只需要求一个很大的 $n$ 的前缀和时，不必筛到 $n$。以欧拉函数为例：对每个 $k$ 都有 $sum_(d divides k) phi(d) = k$。把它对 $k = 1, dots, n$ 求和，
