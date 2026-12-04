@@ -21,6 +21,13 @@
   例如 `{2, 2, 3, 1}` 得到 `{2, 2, -1, -1}`。]
 #warn[求严格更大时，相等的值也要弹掉。改成求「大于或等于」时，只弹严格更小的值。]
 
+=== 所有子数组的最小值之和 <tpl:minimum-sum>
+
+让位置 $i$ 负责那些以它为*最靠右的最小值*的子数组。左边遇到第一个严格小于它的数时停下，记下标为 $L$；右边遇到第一个小于或等于它的数时停下，记为 $R$。没有这样的数时分别取 $-1$ 和 $n$。左端点有 $i-L$ 种选法，右端点有 $R-i$ 种选法。
+#code-file("/code/ds/minimum-sum.cpp", title: "出栈时结算最小值的贡献", note: [时间、空间均为 $O(n)$])
+#usage[`minimumSum({2,2})` 返回 6。第一个 2 负责一个子数组，第二个 2 负责两个，其中包括整个数组。空数组返回 0。]
+#warn[两端不能都用严格小于，否则两个 2 都会把整个数组算进去。相乘前就要用 `ll`，单个位置的贡献和逐项累加的结果都要放得进 `ll`。]
+
 #block(breakable: false)[
 === 单调队列：滑动窗口最小值
 
@@ -40,7 +47,9 @@
 维护若干个集合，支持合并两个集合、查询两个元素是否在同一集合。最常见的用途是动态加边、判断两点是否连通。
 #idea[每个集合是一棵树，树根是集合的代表。合并时把小树挂到大树下面；查找根时把沿途的点直接挂到根上（路径压缩）。
   两项优化一起用，单次操作的均摊时间几乎是常数。]
+#block(breakable: false)[
 #code-file("/code/ds/dsu.cpp", prefix: "dsu", title: "按大小合并与路径压缩", note: [均摊近似 $O(1)$])
+]
 #usage[`DSU d(n);` 建立元素 `1..n`。`d.merge(u, v)` 合并两个集合，原来已在同一集合时返回 `false`；
   `d.same(u, v)` 判断是否在同一集合；`d.size(u)` 返回 `u` 所在集合的大小；`d.find(u)` 返回代表元。]
 #warn[代表元会随着合并改变，不要把 `find` 的结果长期存起来。多组数据时重新构造，或调用 `d.init(n);`。
@@ -81,9 +90,9 @@
 #code-file("/code/ds/st.cpp", prefix: "st", title: "静态区间查询", note: [预处理 $O(n log n)$，查询 $O(1)$])
 ]
 #usage[`SparseTable<ll> st(a);` 默认求最小值，`a` 的下标从 0 开始；`st.query(l, r)` 查询闭区间 $[l, r]$，
-  要求 `0 <= l <= r < n`。求最大值时传入比较函数：
+  要求 `0 <= l <= r < n`。求最大值时传入合并函数：
   `SparseTable<ll> st(a, [](const ll& x, const ll& y) { return max(x, y); });`。]
-#warn[只适用于「重复计算不影响结果」的运算。区间和不行，要用前缀和或树状数组。]
+#warn[合并运算要满足结合律，且两个相同的值合并后仍是原值（幂等律）。不要求交换律。区间和不行，要用前缀和或树状数组。]
 
 == 树状数组 <tpl:bit>
 
@@ -149,9 +158,7 @@
 #idea[`Info` 要定义两段信息怎样合并（`operator+`），以及打上标记后怎样变化；`Tag` 要定义两个标记怎样复合：
   `old.apply(t)` 表示先做 `old`，再做 `t`。`Info()` 必须是「空段」，与任何信息合并都不改变它；`Tag()` 必须是
   「什么也不做」的标记。]
-#block(breakable: false)[
 #code-file("/code/ds/lseg.cpp", prefix: "lseg", title: "通用框架（默认：区间加、区间和）", note: [单次 $O(log n)$])
-]
 #usage[`LazySeg t(n);` 建立 $n$ 个值为 0 的元素，下标 `0..n-1`。`t.rangeApply(l, r, Tag{7})` 给 $[l, r)$ 加 7，
   `t.query(l, r).sum` 求 $[l, r)$ 的和，`t.modify(i, Info{x, 1})` 把第 `i` 个元素改为 `x`。区间都是*左闭右开*，
   `l == r` 表示空区间。有初值时构造 `vector<Info> init(n)`，令 `init[i] = {a[i], 1}`，再 `LazySeg t(init);`。]
@@ -186,7 +193,10 @@
 #usage[`t.rangeApply(l, r, Tag{a, b});`，`t.query(l, r).sum` 是对 `MOD` 取模后的和。只乘写 `Tag{a, 0}`，
   只加写 `Tag{1, b}`，赋值为常数 $c$ 写 `Tag{0, c}`。初值和 `a`、`b` 都要先化到 $[0, "MOD")$ 内，
   负数用 `(x % MOD + (ll)MOD) % MOD`。]
-#warn[乘法和加法的先后不能交换。换模数时，确认两个小于模数的数相乘不会溢出 `long long`。]
+#warn[乘法和加法的先后不能交换。换模数时，不仅要检查每个乘积，还要保证两个乘积相加后、取模前不会溢出 `ll`。]
+
+叶子上也记着它经历过的变换，但叶子没有儿子，不需要再下传。
+#diagram(include "/book/figures/affine-push.typ", caption: [从 `[1,2]` 出发，左边加 1 再整段乘 2，下传会清空根的标记，但根的和仍是 8。])
 
 == 线段树的三种变形 <sec:segment-variants>
 
