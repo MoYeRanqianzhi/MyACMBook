@@ -35,3 +35,10 @@ problems/              真题章节的题目，每题一个文件夹，可随时
 tests/                 代码测试
 docs/写作规范.md        内容、排版、代码与测试的约定
 ```
+
+## 许可证
+
+- 代码以 MIT 许可证发布，见 `LICENSE`。这包括 `code/`、`tests/`、`problems/` 中的 `.cpp` 文件，以及其余脚本。
+- 书的正文、配图和题目讲解以 CC BY 4.0 发布，见 `LICENSE-CC-BY-4.0`。这包括 `book/` 和 `problems/` 中的 `.typ` 文件。
+  转载或改编时请注明出自本书。
+- `book/theme/PowerShell.sublime-syntax` 取自 SublimeText/PowerShell 仓库，沿用它自己的 MIT 许可证，见文件开头。
