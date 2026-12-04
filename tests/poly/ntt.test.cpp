@@ -5,6 +5,8 @@ mt19937_64 rng(20251030);
 ll rnd(ll l, ll r) { return uniform_int_distribution<ll>(l, r)(rng); }
 
 int main() {
+    // 单项的整数乘积是 2p-2，NTT 返回的只是余数 p-2。
+    assert(multiply({NTT_MOD - 1}, {2}) == vector<int>{NTT_MOD - 2});
     // 逐个验证表中的质数、原根和可用的最大二进制变换长度。
     for (auto [p,g,s] : vector<tuple<int,int,int>>{
         {167772161,3,25},{469762049,3,26},{998244353,3,23},{1004535809,3,21}}) {
