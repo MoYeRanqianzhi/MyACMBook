@@ -26,6 +26,8 @@
 对一个不合法的排列，找到白球第一次比黑球多 $k + 1$ 个的前缀，把这个前缀里的黑白全部互换，得到的排列恰好有 $n - k - 1$ 个白球。
 反过来，在有 $n - k - 1$ 个白球的排列中，找到黑球第一次比白球多 $k + 1$ 个的前缀再互换，就能还原；由于 $n <= m + k$，这样的前缀一定存在。
 所以不合法的排列数等于 $binom(n + m, n - k - 1)$。]
+#diagram(include "/book/figures/ballot-reflect.typ", caption: [两白两黑且 $k=0$ 时，纵坐标是白球数减黑球数；互换粗线所示的首次越界前缀后，剩下 $n-k-1=1$ 个白球。])
+
 #block(breakable: false)[
 #code-file("/code/comb-linalg/ex-balls.cpp", title: "互换第一次越界的前缀", note: [时间 $O(n + m + log "MOD")$，空间 $O(n + m)$])
 ]
