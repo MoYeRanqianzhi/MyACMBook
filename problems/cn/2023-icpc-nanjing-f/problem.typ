@@ -11,9 +11,32 @@
 
 *输出：* 有解时先输出一行 `Yes`，再输出一行新的操作编号排列，用单个空格分隔，行末不要有空格。无解时只输出一行 `No`。
 
+#block(breakable: false)[
 #ftable(columns: (1fr, 1fr), header: ([样例输入], [样例输出]),
-  raw("3\n3 6\n3 3 1 5\n2 5 3\n2 2 6\n2 3\n3 1 3 2\n2 3 1\n1 3\n2 2 1"), raw("Yes\n3 1 2\nNo\nNo"),
+  table.cell(align: top)[
+    #set text(font: font-mono, size: size-code)
+    #set par(leading: 0.25em)
+    3 \
+    3 6 \
+    3 3 1 5 \
+    2 5 3 \
+    2 2 6 \
+    2 3 \
+    3 1 3 2 \
+    2 3 1 \
+    1 3 \
+    2 2 1
+  ],
+  table.cell(align: top)[
+    #set text(font: font-mono, size: size-code)
+    #set par(leading: 0.25em)
+    Yes \
+    3 1 2 \
+    No \
+    No
+  ],
 )
+]
 ]
 
 === 思路

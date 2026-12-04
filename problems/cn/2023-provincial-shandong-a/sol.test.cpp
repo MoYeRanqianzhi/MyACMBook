@@ -29,6 +29,8 @@ int main() {
 )") == R"(Yes
 No
 )");
+    assert(run("1\n3 1000000000\n2 1000000000\n2 1000000000\n2 1000000000\n")
+           == "No\n");
     mt19937 rng(230604);
     for (int rep = 0; rep < 650; ++rep) {
         int n = 1 + rng() % 12, k = 1 + rng() % 10;

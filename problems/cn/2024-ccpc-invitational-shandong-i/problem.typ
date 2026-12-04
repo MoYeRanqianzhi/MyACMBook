@@ -11,9 +11,27 @@
 
 *输出：* 每组一行，输出最少移动次数；若无解，输出 $-1$。
 
+#block(breakable: false)[
 #ftable(columns: (1fr, 1fr), header: ([样例输入], [样例输出]),
-  raw("4\nhelloccpc\nabcdcba\nx\nabc"), raw("3\n0\n0\n-1"),
+  table.cell(align: top)[
+    #set text(font: font-mono, size: size-code)
+    #set par(leading: 0.25em)
+    4 \
+    helloccpc \
+    abcdcba \
+    x \
+    abc
+  ],
+  table.cell(align: top)[
+    #set text(font: font-mono, size: size-code)
+    #set par(leading: 0.25em)
+    3 \
+    0 \
+    0 \
+    #text("-1")
+  ],
 )
+]
 ]
 
 === 思路

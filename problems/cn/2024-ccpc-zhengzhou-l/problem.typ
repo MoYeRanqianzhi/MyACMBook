@@ -13,9 +13,27 @@
 
 *输出：* 每组一行，输出最小的 $l$。
 
+#block(breakable: false)[
 #ftable(columns: (1fr, 1fr), header: ([样例输入], [样例输出]),
-  raw("4\n17 20\n0 63\n38 40\n998244353998244353 998244853998244853"), raw("1\n0\n6\n2145186925057"),
+  table.cell(align: top)[
+    #set text(font: font-mono, size: size-code)
+    #set par(leading: 0.25em)
+    4 \
+    17 20 \
+    0 63 \
+    38 40 \
+    998244353998244353 998244853998244853
+  ],
+  table.cell(align: top)[
+    #set text(font: font-mono, size: size-code)
+    #set par(leading: 0.25em)
+    1 \
+    0 \
+    6 \
+    2145186925057
+  ],
 )
+]
 ]
 
 === 思路

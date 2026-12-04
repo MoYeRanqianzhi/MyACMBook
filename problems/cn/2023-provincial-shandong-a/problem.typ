@@ -11,9 +11,30 @@
 
 *输出：* 每组一行，可以按时交付就输出 `Yes`，否则输出 `No`。
 
+#block(breakable: false)[
 #ftable(columns: (1fr, 1fr), header: ([样例输入], [样例输出]),
-  raw("2\n4 5\n6 12\n1 3\n6 15\n8 1\n3 100\n3 200\n4 300\n6 100"), raw("Yes\nNo"),
+  table.cell(align: top)[
+    #set text(font: font-mono, size: size-code)
+    #set par(leading: 0.25em)
+    2 \
+    4 5 \
+    6 12 \
+    1 3 \
+    6 15 \
+    8 1 \
+    3 100 \
+    3 200 \
+    4 300 \
+    6 100
+  ],
+  table.cell(align: top)[
+    #set text(font: font-mono, size: size-code)
+    #set par(leading: 0.25em)
+    Yes \
+    No
+  ],
 )
+]
 ]
 
 === 思路

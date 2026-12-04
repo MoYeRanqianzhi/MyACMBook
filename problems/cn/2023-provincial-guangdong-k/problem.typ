@@ -1,5 +1,6 @@
 #import "/book/theme/theme.typ": *
 
+#block(breakable: false)[
 == 独立钻石 <prob:2023-provincial-guangdong-k>
 
 #problem-info(source: [2023 广东省大学生程序设计竞赛 K 题], level: [中等], limits: [1 秒，1024 MiB], tags: [搜索、棋盘状态])
@@ -11,9 +12,36 @@
 
 *输出：* 每组一行，输出最少能剩下的棋子数。
 
+#block(breakable: false)[
 #ftable(columns: (1fr, 1fr), header: ([样例输入], [样例输出]),
-  raw("3\n3 4 5\n2 2\n1 2\n1 4\n3 4\n1 1\n1 3 3\n1 1\n1 2\n1 3\n2 1 1\n2 1"), raw("2\n3\n1"),
+  table.cell(align: top)[
+    #set text(font: font-mono, size: size-code)
+    #set par(leading: 0.25em)
+    3 \
+    3 4 5 \
+    2 2 \
+    1 2 \
+    1 4 \
+    3 4 \
+    1 1 \
+    1 3 3 \
+    1 1 \
+    1 2 \
+    1 3 \
+    2 1 1 \
+    2 1
+  ],
+  table.cell(align: top)[
+    #set text(font: font-mono, size: size-code)
+    #set par(leading: 0.25em)
+    2 \
+    3 \
+    1
+  ],
 )
+]
+]
+
 ]
 
 === 思路

@@ -11,12 +11,39 @@
 
 *输出：* 如果有解，先输出一行 `Yes`，再输出 $n$ 行，每行 $n$ 个以单个空格分隔的整数，表示任意一个合法矩阵。无解则只输出一行 `No`。
 
+#block(breakable: false)[
 #ftable(columns: (1fr, 1fr), header: ([样例输入], [样例输出]),
-  raw("2"), raw("Yes\n1 2\n3 4"),
+  table.cell(align: top)[
+    #set text(font: font-mono, size: size-code)
+    #set par(leading: 0.25em)
+    2
+  ],
+  table.cell(align: top)[
+    #set text(font: font-mono, size: size-code)
+    #set par(leading: 0.25em)
+    Yes \
+    1 2 \
+    3 4
+  ],
 )
+]
+#block(breakable: false)[
 #ftable(columns: (1fr, 1fr), header: ([样例输入], [样例输出]),
-  raw("3"), raw("Yes\n1 2 5\n3 4 5\n6 6 6"),
+  table.cell(align: top)[
+    #set text(font: font-mono, size: size-code)
+    #set par(leading: 0.25em)
+    3
+  ],
+  table.cell(align: top)[
+    #set text(font: font-mono, size: size-code)
+    #set par(leading: 0.25em)
+    Yes \
+    3 2 6 \
+    4 3 3 \
+    3 1 5
+  ],
 )
+]
 ]
 
 === 思路

@@ -11,9 +11,33 @@
 
 *输出：* 每组一行，输出最小总成本。
 
+#block(breakable: false)[
 #ftable(columns: (1fr, 1fr), header: ([样例输入], [样例输出]),
-  raw("2\n5\n3 2 4 1 100\n3\n1 3\n2 4\n5 5\n5\n7 3 4 2 2\n3\n1 4\n2 3\n4 5"), raw("102\n5"),
+  table.cell(align: top)[
+    #set text(font: font-mono, size: size-code)
+    #set par(leading: 0.25em)
+    2 \
+    5 \
+    3 2 4 1 100 \
+    3 \
+    1 3 \
+    2 4 \
+    5 5 \
+    5 \
+    7 3 4 2 2 \
+    3 \
+    1 4 \
+    2 3 \
+    4 5
+  ],
+  table.cell(align: top)[
+    #set text(font: font-mono, size: size-code)
+    #set par(leading: 0.25em)
+    102 \
+    5
+  ],
 )
+]
 ]
 
 === 思路

@@ -11,9 +11,25 @@
 
 *输出：* 每组一行，输出所求的和，不取模。
 
+#block(breakable: false)[
 #ftable(columns: (1fr, 1fr), header: ([样例输入], [样例输出]),
-  raw("3\n5\n451\n114514"), raw("21\n10251\n7075858"),
+  table.cell(align: top)[
+    #set text(font: font-mono, size: size-code)
+    #set par(leading: 0.25em)
+    3 \
+    5 \
+    451 \
+    114514
+  ],
+  table.cell(align: top)[
+    #set text(font: font-mono, size: size-code)
+    #set par(leading: 0.25em)
+    21 \
+    10251 \
+    7075858
+  ],
 )
+]
 ]
 
 === 思路
