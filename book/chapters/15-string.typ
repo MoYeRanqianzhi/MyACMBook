@@ -128,7 +128,9 @@ for (int k = n; k > 0; k--) cnt[pi[k - 1]] += cnt[k];
 
 求 `height` 时，按起点从小到大扫描。如果从 $i$ 开始的后缀与它在字典序中的前一个后缀有 $h$ 个相同的字节，那么两者同时去掉首字节后，仍有至少 $h - 1$ 个相同的字节。所以从 $i + 1$ 开始的后缀与它的前一个后缀也至少有 $h - 1$ 个公共字节，不必从 0 开始比较。]
 
+#block(breakable: false)[
 #code-file("/code/string/suffix-array.cpp", title: "计数排序倍增与相邻后缀的公共前缀", note: [构造 $O(n log n)$，求 height 为 $O(n)$，空间 $O(n)$])
+]
 #usage[`SuffixArray a("banana");` 得到 `sa = {5, 3, 1, 0, 4, 2}`、`height = {0, 1, 3, 0, 0, 2}`。从 $i$ 开始的后缀是 $[i, n)$。比较时按无符号字节的大小，输入中的零字节是普通字符，不会被当成末尾标记。空串得到三个空数组。$n = 10^6$ 时，三个结果数组共约 12 MB，构造期间的五个临时整数数组另占约 20 MB。]
 
 ==== 三种常用查询
@@ -138,6 +140,7 @@ for (int k = n; k > 0; k--) cnt[pi[k - 1]] += cnt[k];
 - *两个后缀的最长公共前缀（LCP）。* 两个起点相同时，答案就是这个后缀的长度 `n - i`。起点不同时，把两个后缀的排名记为 $l < r$，答案是 `height` 在闭区间 $[l + 1, r]$ 上的最小值。原因是：要让排名为 $l$ 和 $r$ 的两个后缀的前 $h$ 个字节相同，夹在它们中间的每一对相邻后缀也都必须有这 $h$ 个公共字节。
 
 #usage[LCP 查询很多时，用 ST 表求区间最小值，要先抄 @tpl:st。下面求 `banana` 中从 1 和 3 开始的两个后缀的最长公共前缀，得到的 `len` 是 3，即 `ana` 的长度。ST 表预处理的时间和空间都是 $O(n log n)$，每次查询 $O(1)$。
+#block(breakable: false)[
 ```cpp
 SuffixArray a("banana");
 SparseTable<int> st(a.height);
@@ -145,6 +148,7 @@ int l = a.rk[1], r = a.rk[3];
 if (l > r) swap(l, r);
 int len = st.query(l + 1, r);
 ```
+]
 ]
 
 == 后缀自动机：按结束位置归类 <tpl:sam>

@@ -236,6 +236,7 @@
 
 把左括号记作 $+1$，右括号记作 $-1$。一个区间能配平，当且仅当总和为 0，而且没有一个前缀的和为负。拼接两段时，前缀要么完全在左段，要么由整个左段和右段的一个前缀组成，所以只要维护总和与最小前缀和。
 #code-file("/code/ds/lseg-brackets.cpp", title: "替换 LazySeg 的 Info 和 Tag", note: [单点修改、区间查询均为 $O(log n)$])
+#block(breakable: false)[
 #usage[保留 @tpl:lseg 的 `LazySeg`，用括号对应的叶子建树，不要用 `LazySeg t(n)` 的默认叶子。
 ```cpp
 LazySeg t(vector<Info>{bracket('('), bracket(')')});
@@ -244,6 +245,7 @@ auto a = t.query(0, 2);
 ```
 原串 `()` 合法，改成 `))` 后，总和 `a.sum` 和最小前缀和 `a.low` 都是 $-2$。]
 #warn[`)(` 的总和也是 0，却不能配平。要找区间内第一次配对失败的位置，从左到右检查完整覆盖的段：已累积的和加上该段的 `low` 若非负，就加上该段总和并跳过；否则按同样的规则向下找。找到的是第一个负前缀的末位，不是最后一次配平的位置。]
+]
 
 == 堆与对顶堆 <sec:running-median>
 

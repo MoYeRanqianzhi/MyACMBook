@@ -17,6 +17,7 @@ struct SeqTreap {
         }
         auto [a, b] = split(t[p].r, k-s-1); t[p].r = a; pull(p); return {p, b};
     }
+    // 只要求 a 整段排在 b 之前，不比较两个根的值。
     int join(int a, int b) {
         if (!a || !b) return a ? a : b;
         if (t[a].pri > t[b].pri) {
