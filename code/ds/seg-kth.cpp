@@ -5,7 +5,7 @@ struct CountSeg {
         while (base < m) base *= 2;
         t.assign(2 * base, 0);
     }
-    void add(int x, ll d) {  // 数值 x（1..m）的出现次数加 c，c 为负表示删除。
+    void add(int x, ll d) {  // 数值 x（1..m）的出现次数加 d，d 为负表示删除。
         for (int p = base + x - 1; p; p /= 2) t[p] += d;
     }
     int kth(ll k) const {
