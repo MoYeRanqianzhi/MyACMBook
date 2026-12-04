@@ -338,8 +338,8 @@ cout << x << '\n' << flush;     // 与上一行等价
 )
 
 - *全局数组*在程序启动时自动清零，不占栈空间，大小只受题目内存限制。
-- *局部变量*放在栈上。栈的大小因环境而异，本地 MinGW 编译出的程序默认只有 2 MiB；很深的递归也消耗栈空间。
-  加大本地栈的方法见 @sec:contest-start。
+- *局部变量*放在栈上。栈的大小因环境而异，例如 Windows 上用 MinGW 编译出的程序默认只有 2 MiB；很深的递归也消耗栈空间。
+  在自己电脑上加大栈的方法见 @sec:contest-start。
 - *多组数据*时，每组开始前要把用到的部分清空。不要每组都 `memset` 整个大数组：组数多时会超时。
   只清前 $n$ 个，或者用 `vector` 的 `assign(n, 0)`。
 
@@ -470,7 +470,7 @@ const int N = 200005;     // 推荐
 
 *命名冲突。* `using namespace std;` 之后，如果全局变量和标准库里的名字相同，使用它时会报
 `reference to 'xxx' is ambiguous`。如果和 C 数学库里的全局函数同名，定义变量时就会报错，例如 Linux 上的
-`'int y1 [10]' redeclared as different kind of entity`。下面这些名字用 `-std=c++20` 实测会冲突，不要用作全局变量名：
+`'int y1 [10]' redeclared as different kind of entity`。下面这些名字在 `-std=c++20` 下会冲突，不要用作全局变量名：
 
 #ftable(
   columns: (auto, 1fr),
@@ -488,7 +488,7 @@ const int N = 200005;     // 推荐
 == 读懂编译器报错 <sec:cpp-errors>
 
 g++ 的报错格式是「文件:行:列: error: 说明」。*只看第一条 error*：后面的往往是第一条引起的连锁反应。
-下表是实测的报错原文（g++ 14，Linux 上的引号是 `‘’`，含义相同）：
+下表是 g++ 14 的报错原文，其他版本的措辞可能略有不同；Linux 上的引号是 `‘’`，含义相同：
 
 #ftable(
   columns: (1.25fr, 1fr),
