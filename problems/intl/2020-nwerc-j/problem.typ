@@ -7,8 +7,6 @@
 _Joint Excavation_，Timon Knigge。英文题面与中译均采用 CC BY-SA 3.0 许可。
 
 #statement(lang: "en", label: "原文")[
-#align(center + horizon)[#image("illustration.jpg", height: 16mm) #h(0.6em) _Mole by Ahmad Kanbar, Unsplash_]
-
 The mole family recently decided to dig a new tunnel network. The layout, which has already been decided, consists of chambers and bidirectional tunnels connecting them, forming a connected graph. Mother mole wants to use the opportunity to teach her two mole kids how to dig a tunnel network.
 
 As an initial quick demonstration, mother mole is going to start by digging out a few of the chambers and tunnels, in the form of a non-self-intersecting path in the planned tunnel network. She will then divide the remaining chambers between the two mole kids, making sure that each mole kid has to dig out the same number of chambers, or else one of the mole kids will become sad. (The tunnels are much easier to dig out, and thus of no concern.) The kids may work on their assigned chambers in any order they like.
@@ -34,8 +32,6 @@ The input is chosen such that there exists at least one valid solution. If there
 ]
 
 #statement(label: "译文")[
-配图：《鼹鼠》，Ahmad Kanbar 摄，Unsplash。
-
 鼹鼠一家最近决定挖一个新的隧道网。已经设计好的隧道网由洞室和双向隧道构成，整张图连通。鼹鼠妈妈想借此教两个孩子挖隧道。
 
 妈妈准备先做个简短的示范，沿设计图里一条不经过重复洞室的路径挖出几个洞室和相连的隧道。然后，她要把剩余洞室平分给两个孩子，否则其中一个孩子会伤心。（隧道比洞室容易挖得多，无须考虑它们的工作量。）孩子们可以按任意顺序挖自己分到的洞室。

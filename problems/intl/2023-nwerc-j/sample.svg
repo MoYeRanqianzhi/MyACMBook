@@ -154,7 +154,7 @@ AAAAAElFTkSuQmCC"/>
 <path transform="matrix(1,0,0,-1,-.85,254.26702)" stroke-width=".3985" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M130.76213-242.36243 295.51777 416.7375"/>
 <path transform="matrix(1,0,0,-1,-.85,254.26702)" stroke-width=".3985" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M-214.01563 209.4039 170.08086 113.38724 558.47158 16.29713"/>
 <path transform="matrix(1,0,0,-1,-.85,254.26702)" stroke-width=".3985" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M355.74967 130.76213-303.35023 295.51777"/>
-<path transform="matrix(1,0,0,-1,-.85,254.26702)" stroke-width="1.59404" stroke-linecap="round" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#0000ff" d="M199.50109 32.64099 216.76959 101.7147 174.37505 112.31381M165.78665 114.46066 60.98781 140.66062M57.76704 146.02823 71.70085 201.76329 80.7463 199.50128"/>
+<path transform="matrix(1,0,0,-1,-.85,254.26702)" stroke-width="2.6" stroke-linecap="round" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#0000ff" d="M199.50109 32.64099 216.76959 101.7147 174.37505 112.31381M165.78665 114.46066 60.98781 140.66062M57.76704 146.02823 71.70085 201.76329 80.7463 199.50128"/>
 <g mask="url(#mask_2)">
 <path transform="matrix(1.0001307,0,0,-1.0000316,-.8357239,254.26689)" d="M0 0V8.50412H255.12128V0ZM255.12128 8.50412" fill="#ffffff"/>
 </g>

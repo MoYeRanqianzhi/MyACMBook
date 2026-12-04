@@ -7,8 +7,6 @@
 _Hot Springs_，Timon Knigge。英文题面与中译均采用 CC BY-SA 3.0 许可。
 
 #statement(lang: "en", label: "原文")[
-#align(center + horizon)[#image("illustration.jpg", height: 16mm) #h(0.6em) _Blue Lagoon by Andy Wang, Unsplash_]
-
 Iceland is famous for its geothermal activity, which supplies the country with much of its electricity and heating. It is also a source of pleasure, in the form of hot springs.
 
 Kalle is visiting one of Iceland's famous hot springs. It contains $n$ pools of water, where the $i$th one has temperature $t_i$. Although staying in one of the warmer pools for a long time sure is relaxing, Kalle is on a very tight schedule and just wants a quick dip in each of the pools. As you may know, the nicest thing about hot baths is the contrast between hot and cold. Therefore, to get the most out of his stay, Kalle wants to find an ordering of the pools so that the difference in temperature between subsequent pools is increasing.
@@ -30,8 +28,6 @@ Output a rearrangement of the sequence satisfying the given requirement. If no s
 ]
 
 #statement(label: "译文")[
-配图：《蓝湖》，Andy Wang 摄，Unsplash。
-
 冰岛因地热活动闻名，全国很大一部分电力和供暖都来自地热。地热还带来了一种享受：温泉。
 
 卡勒正在游览冰岛一处著名的温泉。这里共有 $n$ 个池子，第 $i$ 个池子的温度是 $t_i$。长时间泡在暖和的池子里固然惬意，但卡勒的行程很紧，只打算在每个池子里泡一小会儿。泡温泉最舒服的地方在于冷热交替。为了尽兴，他想安排一个顺序，让相邻两池的温差不减。

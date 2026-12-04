@@ -2,4 +2,4 @@
 Statement: Maarten Sijm, NWERC 2022 jury. Source: https://2022.nwerc.eu/
 English statement reformatted; Chinese translation under the same license.
 Creative Commons Attribution-ShareAlike 4.0: https://creativecommons.org/licenses/by-sa/4.0/
-Cookie photograph and sample diagram: NWERC 2022 problem package.
+Sample diagram: NWERC 2022 problem package; contrast adjusted for monochrome printing.

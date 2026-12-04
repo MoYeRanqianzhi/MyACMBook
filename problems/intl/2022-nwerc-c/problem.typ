@@ -7,8 +7,6 @@
 _Circular Caramel Cookie_，Maarten Sijm。英文题面与中译均采用 CC BY-SA 4.0 许可。题面版权 © 2022 NWERC 评审组。
 
 #statement(lang: "en", label: "原文")[
-#align(center + horizon)[#image("illustration.jpg", height: 16mm) #h(0.6em) _A traditional circular caramel cookie (stroopwafel)._]
-
 Stroopwafels – two crispy round waffles with a grid-like pattern on top, separated by a thin layer of gooey and delicious caramel – are simply the most amazing Dutch treat ever. Everybody loves them and your factory is known for making the best and the biggest stroopwafels in town… At least, until now.
 
 This year, your archrival Rob had the audacity to open up another factory for stroopwafels and they have already announced that their stroopwafels will be even bigger than yours. Although the exact size of the new stroopwafels is a well-kept secret, your industrial spy managed to find out that the grid-like pattern of the stroopwafel consists of at most $s$ whole squares. You know for a fact that the area of each square is $1 thin "cm"^2$ and that the centre point of the stroopwafel always contains the common corner of the four adjacent squares in the centre (i.e., the squares are aligned to a Cartesian grid), as shown in Figure C.1.
@@ -32,8 +30,6 @@ Output the minimum radius in centimetres of a stroopwafel with strictly more tha
 ]
 
 #statement(label: "译文")[
-配图：传统的圆形焦糖夹心华夫饼。
-
 焦糖华夫饼由两片酥脆的圆形华夫饼夹着薄薄一层香甜黏软的焦糖制成，表面压着方格纹，是荷兰最美味的点心。人人都爱吃，你的工厂也因做出全城最好吃、最大的焦糖华夫饼而闻名。至少到现在为止是这样。
 
 今年，你的老对头罗布居然也开了一家华夫饼厂，还宣称他们的饼会比你的更大。新品的确切尺寸是个秘密，但你的商业间谍打听到，饼面上最多有 $s$ 个完整的方格。你知道每格的面积都是 1 平方厘米，饼的圆心总在中央四格共用的顶点上，也就是说，方格沿直角坐标网格排列，如图 C.1 所示。

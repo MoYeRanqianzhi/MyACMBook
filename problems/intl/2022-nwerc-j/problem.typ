@@ -7,8 +7,6 @@
 _Justice Served_，Michael Zündorf。英文题面与中译均采用 CC BY-SA 4.0 许可。题面版权 © 2022 NWERC 评审组。
 
 #statement(lang: "en", label: "原文")[
-#align(center + horizon)[#image("illustration.jpg", height: 16mm) #h(0.6em) _Rob. Pixabay License by Henning on Pixabay_]
-
 You finally managed to produce the ultimate stroopwafel with just the right number of squares on it. After the hard work, you left the stroopwafel unattended for a few seconds to get yourself a hot drink. Full of anticipation for your delicious treat, you came back just to see that your stroopwafel was gone! Even though you were only away for a short time, someone used the opportunity to steal it.
 
 You looked at the security recordings and saw a total of $n$ suspects that had been in the room where you left your stroopwafel, each entering and leaving the room exactly once. After seeing this, you already had a good idea who took it since your archrival Rob – who has some background in robberies – was among the suspects. But you wanted to give him the benefit of the doubt and decided to interrogate every suspect. Unsurprisingly, every suspect claimed their own innocence. However, some suspects also provided an alibi for other suspects. Specifically, a suspect $A$ provided an alibi for suspect $B$ if and only if $A$ was in the room for the entire duration
@@ -33,8 +31,6 @@ Output the convincingness of each suspect.
 ]
 
 #statement(label: "译文")[
-配图：罗布。图片由 Henning 发布于 Pixabay，采用 Pixabay 许可。
-
 你终于做出了完美的焦糖华夫饼，连饼上的格子数都恰到好处。忙完后，你把饼放在一旁，去给自己倒一杯热饮。等你满心期待地回来，饼竟然不见了！你只离开了几秒钟，却有人趁机把它偷走了。
 
 你查看监控，发现一共有 $n$ 名嫌疑人进过放饼的房间，每人都只进出过一次。你的老对头罗布以前与抢劫案有过牵连，而且就在其中，你已经大致猜到了是谁。不过你还是决定先不下结论，逐一询问。每个人都说自己无辜，倒也不出所料。但有些嫌疑人还为别人作了不在场证明。当且仅当 $B$ 在房间里的整段时间 $A$ 都在场，$A$ 才为 $B$ 作证。
