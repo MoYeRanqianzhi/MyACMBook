@@ -1,4 +1,4 @@
-deque<int> q(3);                   // 先留出三个位置
+deque<int> q(3);                   // 建立含三个元素的队列
 for (int& x : q) cin >> x;         // 读入普通任务的编号
 q.push_front(9);                   // 紧急任务插到队首
 q.push_back(6);                    // 普通任务排在队尾
