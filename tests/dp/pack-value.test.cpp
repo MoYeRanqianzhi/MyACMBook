@@ -6,6 +6,10 @@ int main() {
     assert(packValue(3000000000LL, {{2000000000, 3}, {1000000000, 2}}) == 5);
     assert(packValue(LLONG_MAX, {{LLONG_MAX, 1}, {1, 2}}) == 2);
     assert(packValue(0, {}) == 0);
+    // 已用重量加新重量会超出 ll：必须写成 w > cap - prev 再比较，不能先相加。
+    assert(packValue(LLONG_MAX, {{LLONG_MAX - 1, 1}, {1, 1}, {LLONG_MAX, 1}}) == 2);
+    // 重量为 0 的物品在容量为 0 时也能放进去。
+    assert(packValue(0, {{0, 5}}) == 5);
     for (int rep = 0; rep < 400; ++rep) {
         ll cap = rng() % 25;
         vector<pair<ll, int>> a(rng() % 12);

@@ -16,7 +16,7 @@
     let x = xs.at(i)
     line((x + .23,3.47),(xs.at(i+1) - .25,.94),mark:(end:">",fill:ink,stroke:.65pt+ink),
       stroke:(dash:"dashed",thickness:if i == 1 {1.8pt} else {.8pt}))
-    content((x + 2.68,2.42),[航班 0])
+    content((x + 2.68,2.42),[免费航班])
   }
   for (b,y) in (3.65,.75).enumerate() {
     for (i,x) in xs.enumerate() {
