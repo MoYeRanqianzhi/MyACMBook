@@ -121,7 +121,7 @@ Pollard-Rho：让两个速度不同的指针在一个伪随机序列上走。按
 
 == 原根与乘法阶 <sec:math-order>
 
-一个数不断自乘，第一次回到 1 时乘了几次，就是它的乘法阶。对于与 $m$ 互质的 $a$，阶一定整除 $phi(m)$。所以从 $phi(m)$ 出发，
+当 $a$ 与 $m$ 互质时，使 $a^k equiv 1 (mod m)$ 成立的最小正整数 $k$ 叫作 $a$ 模 $m$ 的乘法阶。它一定整除 $phi(m)$。所以从 $phi(m)$ 出发，
 依次试着去掉一个质因子：去掉后 $a$ 的这个次幂仍然等于 1，就真的去掉，否则保留。
 #code-file("/code/number-theory/order.cpp", title: "乘法阶与最小原根", note: [试除分解 $phi(m)$；每检查一次用 $O(log m)$ 次模乘])
 #usage[要先抄 @sec:trial-factor 和 @tpl:qpow。`order(2, 7)` 返回 3（$2^3 = 8 equiv 1$）。要求 $m >= 2$ 在 `int` 范围内，$0 <= a < m$，并且 $a$ 与 $m$ 互质。

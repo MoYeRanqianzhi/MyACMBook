@@ -81,9 +81,9 @@
 #code-file("/code/ds/st.cpp", prefix: "st", title: "静态区间查询", note: [预处理 $O(n log n)$，查询 $O(1)$])
 ]
 #usage[`SparseTable<ll> st(a);` 默认求最小值，`a` 的下标从 0 开始；`st.query(l, r)` 查询闭区间 $[l, r]$，
-  要求 `0 <= l <= r < n`。求最大值时传入比较函数：
+  要求 `0 <= l <= r < n`。求最大值时传入合并函数：
   `SparseTable<ll> st(a, [](const ll& x, const ll& y) { return max(x, y); });`。]
-#warn[只适用于「重复计算不影响结果」的运算。区间和不行，要用前缀和或树状数组。]
+#warn[合并运算要满足结合律，且两个相同的值合并后仍是原值（幂等律）。不要求交换律。区间和不行，要用前缀和或树状数组。]
 
 == 树状数组 <tpl:bit>
 
