@@ -1,0 +1,5 @@
+2023 Northwestern Europe Regional Contest, Problem J
+Statement: Paul Wild, NWERC 2023 jury. Source: https://2023.nwerc.eu/
+English statement reformatted; Chinese translation under the same license.
+Creative Commons Attribution-ShareAlike 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+Sample diagram: NWERC 2023 problem package; line weights adjusted for monochrome printing.

@@ -1,0 +1,5 @@
+2022 Northwestern Europe Regional Contest, Problem C
+Statement: Maarten Sijm, NWERC 2022 jury. Source: https://2022.nwerc.eu/
+English statement reformatted; Chinese translation under the same license.
+Creative Commons Attribution-ShareAlike 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+Sample diagram: NWERC 2022 problem package; contrast adjusted for monochrome printing.
