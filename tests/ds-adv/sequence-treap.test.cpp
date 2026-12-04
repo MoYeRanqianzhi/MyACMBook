@@ -21,4 +21,20 @@ int main() {
             walk(walk, copy.root); assert(got == a);
         }
     }
+    {
+        // 二十万项时树高仍要是对数级，优先级退化成同一个值就会递归过深。
+        SeqTreap t; vector<int> a(200000); iota(all(a), 0);
+        for (int x : a) t.append(x);
+        for (int q = 0; q < 50; ++q) {
+            int l = rng() % sz(a), r = l + 1 + rng() % (sz(a) - l);
+            reverse(a.begin()+l, a.begin()+r); t.reverse(l, r);
+        }
+        vector<int> got; int depth = 0;
+        auto walk = [&](auto&& self, int p, int d) -> void {
+            if (!p) return;
+            depth = max(depth, d); t.push(p); self(self, t.t[p].l, d+1);
+            got.push_back(t.t[p].val); self(self, t.t[p].r, d+1);
+        };
+        walk(walk, t.root, 1); assert(got == a && depth < 200);
+    }
 }

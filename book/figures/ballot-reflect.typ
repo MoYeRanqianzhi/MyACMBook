@@ -16,7 +16,7 @@
     for (i,h) in levels.enumerate() {circle(at(i,h),radius:.055,fill:ink)}
     circle(at(1,hit),radius:.15); content((x+2.1,.12),[步数])
   }
-  walk(.45,(0,1,2,1,0),[*原路径：首次越过 0*],[白 白 黑 黑],1)
+  walk(.45,(0,1,2,1,0),[*原路径：首次到达 $k+1=1$*],[白 白 黑 黑],1)
   walk(7.25,(0,-1,0,-1,-2),[*只互换第一步的黑白*],[黑 白 黑 黑],-1)
   content((6.0,2.38),[$arrow.r$]);
 })

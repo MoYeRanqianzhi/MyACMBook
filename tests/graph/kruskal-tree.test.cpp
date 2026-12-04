@@ -8,6 +8,9 @@ int main() {
     {
         KruskalTree k(2, {{3000000000LL,0,1}}); LCA t(k.child,k.root);
         assert(k.component(0,2999999999LL,t)==0 && k.weight[t.lca(0,1)]==3000000000LL);
+        // 虚根也要有 weight 和 leaves 两项，不能越界。
+        assert(sz(k.weight)==sz(k.child) && sz(k.leaves)==sz(k.child));
+        assert(k.weight[k.root]==LLONG_MAX && k.leaves[k.root]==2);
     }
     for (int rep=0; rep<250; ++rep) {
         int n=1+rng()%9; vector<tuple<ll,int,int>> edges;

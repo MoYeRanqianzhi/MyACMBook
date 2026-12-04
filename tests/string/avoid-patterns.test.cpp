@@ -19,4 +19,6 @@ int main() {
     }
     assert(avoidPatterns({"b","aba"},2,2)==1);
     assert(avoidPatterns({},32,2)==(1LL<<32)%MOD);
+    // 多个状态上的方案数都接近 MOD，最后求和时也要逐次取模。
+    assert(avoidPatterns({"abba","baa","aabb"},365,2)==335981385);
 }

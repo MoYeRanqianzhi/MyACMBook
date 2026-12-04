@@ -8,7 +8,7 @@ struct SubseqIndex {
         for (unsigned char c : q) {
             const auto& p=pos[c]; auto it=upper_bound(all(p),last);
             if (it==p.end()) return false;
-            last=*it;  // 尽量早地匹配这一字节，给后面留下最长的后缀
+            last=*it;  // 取最早的位置，给后面的字节留下最长的文本
         }
         return true;
     }

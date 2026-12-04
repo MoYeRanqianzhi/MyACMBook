@@ -13,6 +13,12 @@ int main() {
         MCMF f(2); f.add(0,1,1,-1); f.add(0,1,1,LLONG_MAX-1);
         assert(potentialFlow(f,0,1)==P(2,LLONG_MAX-2));
     }
+    {
+        // 第一条最短路 0-1-2-3 占住了边 1-2，第二条要沿它的反向边退回去。
+        MCMF f(4); f.add(0,1,1,1); f.add(1,2,1,1); f.add(2,3,1,1);
+        f.add(0,2,1,3); f.add(1,3,1,3);
+        assert(potentialFlow(f,0,3)==P(2,8));
+    }
     for (int rep=0;rep<350;++rep) {
         int n=2+rng()%4; MCMF f(n); vector<int> h(n), bal(n);
         for (int& x:h) x=int(rng()%7)-3;

@@ -11,7 +11,9 @@ struct KruskalTree {
             leaves.push_back(leaves[a] + leaves[b]);
             d.merge(u,v); top[d.find(u)] = p;
         }
-        root = sz(child); child.emplace_back();  // 虚根不对应任何阈值
+        // 虚根不对应任何一条边：权值记为 LLONG_MAX，子树含全部 n 个点。
+        root = sz(child); child.emplace_back();
+        weight.push_back(LLONG_MAX); leaves.push_back(n);
         for (int u=0; u<n; ++u) if (d.find(u)==u) child[root].push_back(top[u]);
     }
     int component(int u, ll limit, const LCA& t) const {

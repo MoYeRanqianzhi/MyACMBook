@@ -11,5 +11,5 @@ int convexLocate(const vector<Pt>& h, Pt q) {
         int m=midpoint(l,r);
         if (side(o,h[m],q)>=0) l=m; else r=m;
     }
-    return side(h[l],h[r],q);  // 只用扇区的外边判断边界
+    return side(h[l],h[r],q);  // 只剩扇区的外边，即凸包的一条边
 }

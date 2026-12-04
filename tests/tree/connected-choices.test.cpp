@@ -16,6 +16,26 @@ int main() {
         }
         assert(connectedChoices(g,mod)==a);
     }
+    // 模数接近 INT_MAX，邻接表打乱顺序；对每个根各做一遍树形 DP 作为对照。
+    for (int rep=0;rep<150;++rep) {
+        int n=1+rng()%90, mod=rep%2 ? INT_MAX-int(rng()%1000) : 1+int(rng()%INT_MAX);
+        vector<vector<int>> g(n);
+        // 一半的树只往前四个点上挂，计数远超 2^63，不逐步取模就会溢出。
+        for (int v=1;v<n;++v) {
+            int u=rng()%(rep%4<2 ? v : min(v,4)); g[u].push_back(v); g[v].push_back(u);
+        }
+        for (auto& adj:g) shuffle(all(adj),rng);
+        vector<ll> want(n);
+        for (int r=0;r<n;++r) {
+            auto dp=[&](auto&& self,int u,int p)->ll {
+                ll x=1;
+                for (int v:g[u]) if (v!=p) x=x*(1+self(self,v,u))%mod;
+                return x;
+            };
+            want[r]=dp(dp,r,-1);
+        }
+        assert(connectedChoices(g,mod)==want);
+    }
     vector<vector<int>> g(35);
     for (int i=1;i<35;++i) g[0].push_back(i),g[i].push_back(0);
     assert(connectedChoices(g,INT_MAX)[0]==(1LL<<34)%INT_MAX);

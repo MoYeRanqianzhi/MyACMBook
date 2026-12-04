@@ -19,5 +19,5 @@
   line(q.at(0),q.at(1)); line(q.at(0),q.at(2))
   node(q.at(0),1); node(q.at(1),3,key:true); node(q.at(2),4,key:true)
   content((7.35,2.71),[长 2]); content((10.38,2.71),[长 1]);
-  content((8.85,.52),[双圈是关键点，虚树的根是 1。])
+  content((8.85,.52),[双圈是关键点，虚线圈的点不进虚树。])
 })

@@ -6,7 +6,7 @@ vector<int> shortestCount(const vector<vector<pair<int,ll>>>& g, int s) {
     for (int u : order) {
         if (d[u] == LLONG_MAX) break;
         for (auto [v,w] : g[u]) if (d[u] + w == d[v]) {
-            ways[v] += ways[u];  // 每条末边单独计数，平行边也不例外
+            ways[v] += ways[u];  // 按最后一条边分别计数，平行边各算一次
             if (ways[v] >= MOD) ways[v] -= MOD;
         }
     }
