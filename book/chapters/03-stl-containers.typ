@@ -32,18 +32,25 @@ STL 的区间都是左闭右开的 `[l, r)`，不含 `r`；`l == r` 时区间为
 
 === vector：默认首选的动态数组
 
-元素在内存里连续存放，按下标访问是 $O(1)$，在末尾添加元素均摊 $O(1)$。`vector<int> v(n, x);` 建立 $n$ 个 `x`；
-只写 `vector<int> v(n);` 时，各元素都是 0。
+元素在内存里连续存放，按下标访问是 $O(1)$，在末尾添加元素均摊 $O(1)$。下面先列出比赛里最常用的写法，
+再按函数列出参数和返回值。表中 `T` 是元素类型（`vector<int>` 里的 `int`），`it`、`l`、`r` 是迭代器，`k` 是个数。
+
+#code-file("/code/stl-containers/vector-usage.cpp", title: "vector 的常用写法")
 
 #api(
-  [`v[i]`、`v.at(i)`], [读写下标为 `i` 的元素。下标必须在范围内；`at` 越界时抛出异常，`[]` 不检查], [$O(1)$],
-  [`v.front()`、`v.back()`、`v.data()`], [第一个、最后一个元素（数组不能为空）；`data()` 返回指向第一个元素的指针], [$O(1)$],
-  [`v.push_back(x)`、`v.emplace_back(x)`], [在末尾添加一个元素。空间不够时会整体搬到更大的空间], [均摊 $O(1)$],
-  [`v.pop_back()`], [删除最后一个元素，不返回它的值；数组不能为空], [$O(1)$],
-  [`v.insert(it, x)`、`v.erase(it)`、`v.erase(l, r)`], [在 `it` 前插入，或删除一个元素、一段元素。插入返回新元素的位置，删除返回被删部分后面的位置（可能是 `end()`）], [$O(n)$],
-  [`v.reserve(k)`、`v.capacity()`], [预留至少 `k` 个元素的空间，长度不变；`capacity()` 返回已分配的空间能放几个元素], [$O(n)$、$O(1)$],
-  [`v.resize(k, x)`、`v.assign(k, x)`], [`resize` 把长度改为 `k`，保留原来的前 `k` 个，不够的补 `x`；`assign` 把整个数组换成 `k` 个 `x`], [$O(n+k)$],
-  [`v.clear()`、`v.swap(w)`], [清空所有元素，但不释放空间；与另一个数组交换全部内容], [$O(n)$、$O(1)$],
+  [`vector<T> v;`\ `vector<T> v(k);`\ `vector<T> v(k, x);`\ `vector<T> v = {a, b, c};`\ `vector<T> v(l, r);`], [空数组；`k` 个默认值（整数为 0）；`k` 个 `x`；列出的元素；复制迭代器区间 `[l, r)`], [$O(k)$],
+  [`T& v[i]`\ `T& v.at(i)`], [下标为 `i` 的元素，可以读也可以赋值。下标必须在 `[0, v.size())` 内；`at` 越界时抛出异常，`[]` 不检查], [$O(1)$],
+  [`T& v.front()`\ `T& v.back()`\ `T* v.data()`], [第一个、最后一个元素，数组不能为空；`data()` 返回指向第一个元素的指针], [$O(1)$],
+  [`size_t v.size()`\ `bool v.empty()`], [元素个数、是否为空。`size()` 是无符号数，参与减法前先转成 `int`：写 `sz(v)`], [$O(1)$],
+  [`void v.push_back(x)`\ `T& v.emplace_back(args...)`], [在末尾添加 `x`；`emplace_back` 用参数直接构造，例如 `vector<pii> e; e.emplace_back(1, 2);`。空间不够时会整体搬到更大的空间], [均摊 $O(1)$],
+  [`void v.pop_back()`], [删除最后一个元素，不返回它的值；数组不能为空。要用这个值，先读 `v.back()` 再删], [$O(1)$],
+  [`iterator v.insert(it, x)`\ `iterator v.insert(it, k, x)`], [在 `it` 前插入一个 `x`，或 `k` 个 `x`；返回第一个新元素的位置。`v.insert(v.begin(), x)` 插到开头], [$O(n)$],
+  [`iterator v.erase(it)`\ `iterator v.erase(l, r)`], [删除 `it` 处的元素，或区间 `[l, r)`；返回被删部分后面的位置（可能是 `end()`）。删下标 `i`：`v.erase(v.begin() + i)`], [$O(n)$],
+  [`void v.resize(k)`\ `void v.resize(k, x)`], [把长度改为 `k`：变短时删掉多出的部分，变长时补默认值或 `x`。原有的前面部分不变], [$O(n+k)$],
+  [`void v.assign(k, x)`\ `void v.assign(l, r)`], [把整个数组换成 `k` 个 `x`，或换成区间 `[l, r)` 的副本。多组数据时常用 `v.assign(n, 0)` 清空并重设长度], [$O(n+k)$],
+  [`void v.clear()`\ `void v.swap(w)`], [清空所有元素，但不释放空间；与另一个同类型数组交换全部内容], [$O(n)$、$O(1)$],
+  [`void v.reserve(k)`\ `size_t v.capacity()`], [预留至少 `k` 个元素的空间，长度不变；查看已分配的空间能放几个元素], [$O(n)$、$O(1)$],
+  [`v == w`、`v < w`], [逐个元素比较，按字典序比大小。两个数组可以直接当作 `map` 的键或排序的元素], [$O(n)$],
 )
 
 #block(breakable: false)[
