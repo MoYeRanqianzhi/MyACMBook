@@ -17,8 +17,12 @@ vector<int> line(istream& out) {
     assert(getline(out, s));
     istringstream in(s);
     vector<int> a;
-    for (int x; in >> x;) a.push_back(x);
-    assert(in.eof());
+    for (string token; in >> token;) {
+        istringstream value(token);
+        int x;
+        assert((value >> x) && value.eof());
+        a.push_back(x);
+    }
     return a;
 }
 

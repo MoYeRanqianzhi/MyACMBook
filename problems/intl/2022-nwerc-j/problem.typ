@@ -2,7 +2,7 @@
 
 == 不在场证明 <prob:2022-nwerc-j>
 
-#problem-info(source: [2022 ICPC 西北欧区域赛 J 题], level: [中等], limits: [3 秒], tags: [区间包含、最长链])
+#problem-info(source: [2022 ICPC 西北欧区域赛 J 题], level: [中等], limits: [3 秒，2 GiB], tags: [区间包含、最长链])
 
 _Justice Served_，Michael Zündorf。英文题面与中译均采用 CC BY-SA 4.0 许可。题面版权 © 2022 NWERC 评审组。
 
@@ -21,7 +21,7 @@ _convincingness_ $0$. Otherwise, their convincingness is $1$ more than the convi
 
 The input consists of:
 
-- One line with a single integer $n$ ($1 <= n <= 2 times 10^5$), the number of suspects.
+- One line with a single integer $n$ ($1 <= n <= 2 dot.op 10^5$), the number of suspects.
 
 - $n$ lines, each with two integers $a$ and $t$ ($1 <= a,t <= 10^9$), the time at which each suspect arrived and the duration they stayed.
 
@@ -37,7 +37,7 @@ Output the convincingness of each suspect.
 
 你终于做出了完美的焦糖华夫饼，连饼上的格子数都恰到好处。忙完后，你把饼放在一旁，去给自己倒一杯热饮。等你满心期待地回来，饼竟然不见了！你只离开了几秒钟，却有人趁机把它偷走了。
 
-你查看监控，发现一共有 $n$ 名嫌疑人进过放饼的房间，每人都只进出过一次。你的老对头罗布有过抢劫前科，而且就在其中，你已经大致猜到了是谁。不过你还是决定先不下结论，逐一询问。每个人都说自己无辜，倒也不出所料。但有些嫌疑人还为别人作了不在场证明。当且仅当 $B$ 在房间里的整段时间 $A$ 都在场，$A$ 才为 $B$ 作证。
+你查看监控，发现一共有 $n$ 名嫌疑人进过放饼的房间，每人都只进出过一次。你的老对头罗布以前与抢劫案有过牵连，而且就在其中，你已经大致猜到了是谁。不过你还是决定先不下结论，逐一询问。每个人都说自己无辜，倒也不出所料。但有些嫌疑人还为别人作了不在场证明。当且仅当 $B$ 在房间里的整段时间 $A$ 都在场，$A$ 才为 $B$ 作证。
 
 在你看来，如果为某人作证的嫌疑人自己也可信，那么这个人就更可信。具体地说，没有人为其作证的人可信度为 0。否则，一个人的可信度等于所有为其作证者中最高的可信度加 1。你的任务是求出每个嫌疑人的可信度。
 
@@ -46,19 +46,21 @@ Output the convincingness of each suspect.
 *输出*　输出每名嫌疑人的可信度。
 ]
 
-#ftable(columns: (auto, 1fr, 1fr), header: ([样例], [输入], [输出]),
-  [1], [`4` \
+#block(breakable: false)[
+#ftable(columns: (auto, 1fr, 1fr), header: ([], [样例 1], [样例 2]),
+  [输入], [`4` \
 `2 8` \
 `1 7` \
 `4 5` \
-`5 2`], [`0 0 1 2`],
-  [2], [`5` \
+`5 2`], [`5` \
 `2 4` \
 `3 3` \
 `2 2` \
 `4 2` \
-`4 1`], [`0 1 1 2 3`],
+`4 1`],
+  [输出], [`0 0 1 2`], [`0 1 1 2 3`],
 )
+]
 
 === 题意简述
 每人有一个在场时间区间。一个区间可以为它完整包含的其他区间作证，要求按输入顺序，求出每个区间能向外追溯的最长作证链有几步。

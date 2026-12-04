@@ -21,9 +21,8 @@ Help mother mole decide which path to use for her initial demonstration, and how
 
 The input consists of:
 
-- One line with two integers $c$ and $t$ ($1 <= c <= 2 times 10^5$, $0 <= t <= 2 times 10^5$), the number of chambers and tunnels in the planned tunnel network.
-- $t$ lines, each containing two integers $a$ and $b$ ($1 <= a,b <= c$,
-$a != b$), describing a bidirectional tunnel between chambers $a$ and $b$.
+- One line with two integers $c$ and $t$ ($1 <= c <= 2 dot.op 10^5$, $0 <= t <= 2 dot.op 10^5$), the number of chambers and tunnels in the planned tunnel network.
+- $t$ lines, each containing two integers $a$ and $b$ ($1 <= a,b <= c$, $a != b$), describing a bidirectional tunnel between chambers $a$ and $b$.
 
 The chambers are numbered from $1$ to $c$. There is at most one tunnel between any pair of chambers, and there exists a path in the network between any pair of chambers.
 
@@ -39,7 +38,7 @@ The input is chosen such that there exists at least one valid solution. If there
 
 鼹鼠一家最近决定挖一个新的隧道网。已经设计好的隧道网由洞室和双向隧道构成，整张图连通。鼹鼠妈妈想借此教两个孩子挖隧道。
 
-妈妈准备先做个简短的示范，沿设计图里一条不经过重复洞室的路径挖出几个洞室和相连的隧道。然后，她要把剩余洞室平分给两个孩子，否则分得少的那个会伤心。（隧道比洞室容易挖得多，无须考虑它们的工作量。）孩子们可以按任意顺序挖自己分到的洞室。
+妈妈准备先做个简短的示范，沿设计图里一条不经过重复洞室的路径挖出几个洞室和相连的隧道。然后，她要把剩余洞室平分给两个孩子，否则其中一个孩子会伤心。（隧道比洞室容易挖得多，无须考虑它们的工作量。）孩子们可以按任意顺序挖自己分到的洞室。
 
 孩子们经验不足，妈妈意识到一个问题：若有一条隧道连接分别分给两个孩子的洞室，一个孩子挖这条隧道时，如果另一个正好在另一头的洞室里工作，就可能发生事故。
 
@@ -50,30 +49,33 @@ The input is chosen such that there exists at least one valid solution. If there
 *输出*　先输出两个整数 $p,s$，分别表示示范路径上的洞室数和每个孩子要挖的洞室数。下一行依照开挖顺序输出路径上的 $p$ 个洞室。再输出两行，每行列出一个孩子要挖的 $s$ 个洞室，顺序不限。保证至少有一种可行方案；若有多解，输出任意一种即可。
 ]
 
-#ftable(columns: (auto, 1fr, 1fr), header: ([样例], [输入], [输出]),
-  [1], [`3 2` \
+#block(breakable: false)[
+#ftable(columns: (auto, 1fr, 1fr, 1fr), header: ([], [样例 1], [样例 2], [样例 3]),
+  [输入], [`3 2` \
 `3 1` \
-`2 1`], [`3 0` \
-`3 1 2`],
-  [2], [`4 3` \
+`2 1`], [`4 3` \
 `1 3` \
 `2 3` \
-`3 4`], [`2 1` \
-`3 4` \
-`2` \
-`1`],
-  [3], [`7 7` \
+`3 4`], [`7 7` \
 `1 2` \
 `2 3` \
 `4 2` \
 `2 5` \
 `4 5` \
 `6 7` \
-`7 2`], [`3 2` \
+`7 2`],
+  [输出], [`3 0` \
+`3 1 2`], [`2 1` \
+`3 4` \
+`2` \
+`1`], [`3 2` \
 `5 2 7` \
 `6 1` \
 `3 4`],
 )
+]
+
+样例 1 中 $s=0$，输出末尾的两个空行分别表示两个孩子的洞室列表。
 
 === 题意简述
 从连通无向图中取出一条非空简单路径。将剩余结点分为等大的两组，使两组之间没有边，输出任意一种方案。
@@ -93,4 +95,4 @@ The input is chosen such that there exists at least one valid solution. If there
 #code-file("/problems/intl/2020-nwerc-j/sol.cpp", title: "参考程序", note: [时间、空间均为 $O(c+t)$])
 
 === 收获
-DFS 不仅能给出一棵搜索树。在搜索的任意时刻，它的调用栈都把已经处理完的部分和还没访问的部分隔开。如果两侧的数量之差每步恰好改变 1，就能选准停下的时刻，把这个分隔性质变成构造答案的办法。
+DFS 不仅能给出一棵搜索树。在搜索的任意时刻，它的调用栈都把已经处理完的部分和还没访问的部分隔开。如果两侧的数量之差从正数变成负数，每步又恰好减 1，那么中途一定有一刻两侧等大。这一刻的调用栈就是所求的分隔路径。
