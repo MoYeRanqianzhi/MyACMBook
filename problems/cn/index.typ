@@ -7,3 +7,4 @@
 #include "/problems/cn/2023-provincial-guangdong-k/problem.typ"
 #include "/problems/cn/2023-icpc-jinan-g/problem.typ"
 #include "/problems/cn/2023-provincial-guangdong-b/problem.typ"
+#include "/problems/cn/2023-icpc-nanjing-m/problem.typ"
