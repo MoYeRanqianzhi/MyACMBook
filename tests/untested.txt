@@ -6,3 +6,5 @@ code/template/gen.cpp  对拍生成器骨架，数据格式与取值范围随题
 code/template/stress.bat  需在 cmd 中用正确与故意错误的程序分别手工验证。
 code/template/stress.sh  需在 Bash 中用正确与故意错误的程序分别手工验证。
 code/cpp/basics.cpp  完整示例程序，只检查能否编译；输出已手工核对。
+code/template/vscode/tasks.json  VS Code 配置，不是 C++；其中的编译命令已在终端手工运行，JSON 能解析。
+code/template/vscode/launch.json  VS Code 配置，不是 C++；字段名已对照 C/C++ 扩展的说明，gdb 的断点和容器显示已在 MI 模式下手工验证。
