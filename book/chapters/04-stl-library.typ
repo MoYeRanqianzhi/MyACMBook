@@ -340,4 +340,15 @@ GCC 的 pb_ds 提供标准库以外的容器和查询。主模板的 `<bits/stdc
   [`R& append(P s)`\ `R& append(P s, S k)`\ `R& append(P f, P e)`\ `R& append(I f, I e)`], [在末尾追加以零结尾的数组、从 `s` 起的 $k$ 项或一个半开区间], [指针 $O(k)$；迭代器通常 $O(h)$],
   [`R operator+(C a, C b)`\ `R operator+(C a, T x)`\ `R operator+(C a, P s)`\ `R& operator+=(R& a, C b)`\ `R& operator+=(R& a, T x)`\ `R& operator+=(R& a, P s)`], [左操作数必须是 rope。`+` 返回新树，`+=` 修改左边的树并返回它。传指针时，数组要以零结尾], [通常 $O(1)$；传指针时另加复制的时间],
 )
-#warn[`rope` 不在 `std` 里。`operator[]` 和 `at` 都按值返回：元素是整数或字符时，`r[i] = x` 编译不过；元素是结构体时虽然能编译，改的却只是一个临时副本。`at` 也不检查越界，位置超过 `size()` 时不会抛异常。有的版本用 0 个重复元素建树时不初始化根指针，建空序列要用无参构造函数。传指针和长度时，如果长度是常量 0，要写成 `size_t{0}`：单写 `0` 也能转换成指针，会和传两个指针的重载混淆。修改之后要重新取迭代器。每个结点都带指针和引用计数，常数和内存开销都比数组大；如果只按下标读写，也不需要旧版本，就用 `vector`。]
+其余成员：两端的增删、查找、复制到数组、逆序遍历、比较和输出。
+#api(
+  [`void push_front(T x)`\ `void pop_front()`\ `void pop_back()`\ `void clear()`], [在开头插入一项；删去首项或末项，要求序列非空；清空序列], [通常 $O(h)$；清空另加回收的时间],
+  [`void swap(R& t)`\ `S length() const`\ `void balance()`], [交换两个 rope 的内容；`length` 与 `size` 相同；`balance` 把树重建成平衡的，要求序列非空], [交换 $O(1)$；重建 $O(n)$],
+  [`S find(T x, S p = 0) const`\ `S find(P s, S p = 0) const`], [从位置 `p` 起找第一个 `x`，或以零结尾的片段 `s` 第一次出现的位置。找不到时返回 `R::npos`], [找一项 $O(n)$；找片段最坏 $O(n m)$，$m$ 为片段长度],
+  [`void copy(T* b) const`\ `S copy(S p, S k, T* b) const`], [把全部元素，或从 `p` 起的 $k$ 项复制到数组 `b`。第二种超出末尾时只复制到末尾，返回实际复制的项数。参数顺序与 `string::copy` 不同], [$O(h + k)$],
+  [`R::const_reverse_iterator rbegin() const`\ `R::const_reverse_iterator rend() const`], [逆序遍历的首位置和尾后位置], [同 `begin`、`end`],
+  [`int compare(C t) const`\ `bool operator==(C a, C b)`\ `bool operator<(C a, C b)`], [按字典序比较。`compare` 返回负数、0 或正数；`!=`、`>`、`<=`、`>=` 也都有], [$O(n)$],
+  [`ostream& operator<<(ostream& o, const crope& r)`], [逐个字符输出，`crope` 可以直接写 `cout << s`], [$O(n)$],
+)
+
+#warn[`rope` 不在 `std` 里。`operator[]` 和 `at` 都按值返回：元素是整数或字符时，`r[i] = x` 编译不过；元素是结构体时虽然能编译，改的却只是一个临时副本。`at` 也不检查越界，位置超过 `size()` 时不会抛异常。有的版本用 0 个重复元素建树时不初始化根指针，建空序列要用无参构造函数；对空序列调用 `balance()` 也会访问空指针。传指针和长度时，如果长度是常量 0，要写成 `size_t{0}`：单写 `0` 也能转换成指针，会和传两个指针的重载混淆。修改之后要重新取迭代器。每个结点都带指针和引用计数，常数和内存开销都比数组大；如果只按下标读写，也不需要旧版本，就用 `vector`。]

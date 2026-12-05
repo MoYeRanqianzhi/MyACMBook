@@ -89,4 +89,40 @@ int main() {
     check(R(binary, size_t{0}), "");
     check(zeros.append(binary, size_t{0}), string(2, '\0'));
     check(R(binary, 3), string(binary, 3));
+
+    // 其余成员：两端增删、交换、查找、复制到数组、逆序遍历、比较和输出。
+    for (int round = 0; round < 300; ++round) {
+        string a(rng() % 40, 'a'), b(rng() % 40, 'a');
+        for (char& c : a) c += rng() % 3;
+        for (char& c : b) c += rng() % 3;
+        R x(a.data(), a.size()), y(b.data(), b.size());
+        char c = 'a' + rng() % 4;
+        x.push_front(c); a.insert(a.begin(), c); check(x, a);
+        x.pop_front(); a.erase(a.begin()); check(x, a);
+        if (!a.empty()) { x.pop_back(); a.pop_back(); check(x, a); }
+        if (!a.empty()) { x.balance(); check(x, a); }  // 空树上调用 balance 会访问空指针
+        assert(x.length() == a.size());
+        size_t p = rng() % (a.size() + 1);
+        size_t want = a.find(c, p);
+        assert(x.find(c, p) == (want == string::npos ? R::npos : want));
+        string pat = b.substr(0, rng() % 3);
+        if (!pat.empty()) {
+            want = a.find(pat, p);
+            assert(x.find(pat.c_str(), p) == (want == string::npos ? R::npos : want));
+        }
+        string buf(a.size(), '?');
+        x.copy(buf.data()); assert(buf == a);
+        size_t k = rng() % (a.size() - p + 3);
+        string part(k, '?');
+        size_t got = x.copy(p, k, part.data());
+        assert(got == min(k, a.size() - p) && part.substr(0, got) == a.substr(p, got));
+        assert(string(x.rbegin(), x.rend()) == string(a.rbegin(), a.rend()));
+        int cmp = x.compare(y), ref = a.compare(b);
+        assert((cmp < 0) == (ref < 0) && (cmp == 0) == (ref == 0));
+        assert((x == y) == (a == b) && (x < y) == (a < b) && (x != y) == (a != b));
+        assert((x > y) == (a > b) && (x <= y) == (a <= b) && (x >= y) == (a >= b));
+        ostringstream out; out << x; assert(out.str() == a);
+        x.swap(y); check(x, b); check(y, a);
+        y.clear(); check(y, "");
+    }
 }
