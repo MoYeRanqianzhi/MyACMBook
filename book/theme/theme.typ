@@ -1,12 +1,13 @@
 // 全书排版主题。
 //
 // 设计原则：
-// - 简约的衬线书籍风格：标题用方正小标宋，正文用思源宋体，西文与数字用 Libertinus，页眉用楷体。
+// - 简约的衬线书籍风格：标题与正文都用思源宋体（标题用 Bold），西文与数字用 Libertinus，章首与页眉用霞鹜文楷。
 // - 正文全黑，只有代码块彩色高亮；提示框、表格、页眉都只用黑与灰，黑白打印不丢信息。
 // - 双面印刷：页边距内宽外窄（装订侧在内），页码、页眉、章节拇指索引都放在外侧，方便赛场快速翻找。
 // - 代码从 /code 下的真实 .cpp 文件读入（`code-file`），书中的代码与测试编译的代码是同一份文件。
 //
-// 编译：在仓库根目录执行 `typst compile --root . book/main.typ`。
+// 编译：先执行 `bash scripts/fetch-fonts.sh` 下载字体，再在仓库根目录执行
+// `typst compile --root . --font-path build/fonts --ignore-system-fonts book/main.typ`。
 
 // 源码里两个汉字之间换行时，Typst 0.13 会在两字之间留下一个空格（Typst 的已知问题）。
 // cjk-unbreak（MIT 许可，Typst Universe 包，首次编译时自动下载）去掉这类空格，
@@ -15,12 +16,25 @@
 
 // ---------- 字体与颜色 ----------
 
+// 这里只列能公开下载的字体，scripts/fetch-fonts.sh 会把它们下载到 build/fonts。
+// CI 编译时加 --ignore-system-fonts，只用这个目录里的字体，所以任何机器上排出的版面都一样；
+// 如果这里写了一个下载脚本里没有的字体，CI 会报 unknown font family，而不是悄悄换成别的字体。
+//
 // 字体列表按顺序回退：西文字形先取 Libertinus，中文字形再落到后面的中文字体。
 #let font-serif = ("Libertinus Serif", "Source Han Serif")
-#let font-display = ("Libertinus Serif", "FZXiaoBiaoSong-B05S")
-#let font-kai = ("Libertinus Serif", "STKaiti", "KaiTi")
+//
+// 标题、提示框的标签、表头和目录用思源宋体的 Bold（字重 700）：正文是 Medium，加粗是 Heavy，
+// 标题的粗细夹在两者之间，既醒目又不会和加粗的正文混淆。标题里的西文同样取 Libertinus 的 Bold，与中文粗细相配。
+// 所有 font-display 的地方都要同时写 weight: weight-display，否则会按正文的字重取到 Medium。
+#let font-display = ("Libertinus Serif", "Source Han Serif")
+#let weight-display = 700
+// 章首「第几章」和页眉用楷体，与宋体正文区分。霞鹜文楷要写它的中文族名：
+// Typst 只按字体文件里的这一个族名匹配，写 "LXGW WenKai" 会报 unknown font family。
+#let font-kai = ("Libertinus Serif", "霞鶩文楷")
 #let font-mono = ("JetBrainsMono NFM", "HarmonyOS Sans SC")
-#let font-math = ("New Computer Modern Math",)
+// 公式里的中文（如 $[1, "总个数"]$）落到思源宋体。数学字体没有汉字；
+// 不列出中文字体时，Typst 会从系统里随便找一个有这些字形的字体，各台机器排出的字形就不一样。
+#let font-math = ("New Computer Modern Math", "Source Han Serif")
 
 #let ink = rgb("#111111")
 #let gray-text = rgb("#5A5A5A")
@@ -117,7 +131,7 @@
           )
           h(6pt)
         }
-        #if title != none { text(font: font-display, title) }
+        #if title != none { text(font: font-display, weight: weight-display, title) }
         #h(1fr)
         #if note != none { text(fill: gray-text, size: 8pt, note) }
       ],
@@ -195,10 +209,10 @@
         inset: (x: 3.5pt, y: 1.6pt),
         outset: (y: 0.4pt),
         radius: 1pt,
-        text(font: font-display, size: size-small, fill: white, label),
+        text(font: font-display, weight: weight-display, size: size-small, fill: white, label),
       )
     } else {
-      text(font: font-display, size: size-small + 0.4pt, label)
+      text(font: font-display, weight: weight-display, size: size-small + 0.4pt, label)
     }
     tag
     h(0.7em)
@@ -225,7 +239,7 @@
     set text(size: size-small)
     set par(justify: false)
     let item(label, body) = if body != none {
-      box[#text(font: font-display, label)#h(0.5em)#body]
+      box[#text(font: font-display, weight: weight-display, label)#h(0.5em)#body]
     }
     let items = (
       item("来源", source),
@@ -248,7 +262,7 @@
   below: 1em,
   breakable: true,
   {
-    text(font: font-display, size: size-small + 0.4pt, label)
+    text(font: font-display, weight: weight-display, size: size-small + 0.4pt, label)
     v(0.2em)
     if lang == "en" {
       set text(lang: "en", region: none)
@@ -296,7 +310,7 @@
   inset: (x: 5pt, y: 4.2pt),
   align: left + horizon,
   table.hline(stroke: 0.9pt + ink),
-  table.header(..header.map(h => text(font: font-display, size: size-small + 0.4pt, h))),
+  table.header(..header.map(h => text(font: font-display, weight: weight-display, size: size-small + 0.4pt, h))),
   table.hline(stroke: 0.45pt + ink),
   ..cells,
   table.hline(stroke: 0.9pt + ink),
@@ -320,7 +334,7 @@
     )
     v(1mm)
   }
-  block(below: 4mm, text(font: font-display, size: 26pt, tracking: 0.04em, it.body))
+  block(below: 4mm, text(font: font-display, weight: weight-display, size: 26pt, tracking: 0.04em, it.body))
   line(length: 28mm, stroke: 0.9pt + ink)
   v(5mm)
   // 本章小节目录：翻到章首即可按页码定位，不必回到书前的总目录。
@@ -402,7 +416,7 @@
 
   // 标题：小标宋，编号用 Libertinus 数字并略淡。
   set heading(numbering: "1.1.1")
-  show heading: set text(font: font-display, weight: "regular")
+  show heading: set text(font: font-display, weight: weight-display)
   show heading.where(level: 1): chapter-opener
   show heading.where(level: 2): it => {
     v(5mm, weak: true)
@@ -467,7 +481,7 @@
   // 全书目录
   show outline.entry.where(level: 1): it => {
     v(1.1em, weak: true)
-    link(it.element.location(), text(font: font-display, size: 11pt)[
+    link(it.element.location(), text(font: font-display, weight: weight-display, size: 11pt)[
       #box(width: 2.2em, text(font: font-serif, it.prefix()))#it.body()#h(1fr)#text(font: font-serif, it.page())
     ])
   }
@@ -486,7 +500,7 @@
     v(1fr)
     text(font: font-serif, size: 44pt, tracking: 0.02em, title)
     v(5mm)
-    text(font: font-display, size: 20pt, tracking: 0.2em, name)
+    text(font: font-display, weight: weight-display, size: 20pt, tracking: 0.2em, name)
     v(12mm)
     line(length: 45%, stroke: 0.5pt + ink)
     v(6mm)

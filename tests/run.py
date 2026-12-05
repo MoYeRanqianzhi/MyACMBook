@@ -75,8 +75,16 @@ def syntax_check(src):
     compile_cpp(["-fsyntax-only", relative(src)])
 
 
+# 书只用 scripts/fetch-fonts.sh 下载到这里的字体编译，不读系统字体：
+# 这样本地和 CI 排出的版面完全一样，主题里写错或漏下的字体会以 unknown font family 警告暴露出来。
+FONTS = ROOT / "build/fonts"
+
+
 def build_book():
-    output = run(["typst", "compile", "--root", ".", "book/main.typ", "build/book.pdf"], ROOT)
+    if not FONTS.is_dir():
+        raise ValueError("build/fonts is missing; run: bash scripts/fetch-fonts.sh")
+    output = run(["typst", "compile", "--root", ".", "--font-path", relative(FONTS),
+                  "--ignore-system-fonts", "book/main.typ", "build/book.pdf"], ROOT)
     if output:
         raise ValueError(output)
 

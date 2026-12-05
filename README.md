@@ -5,13 +5,17 @@
 
 ## 构建
 
-需要 [Typst](https://typst.app) 0.13 及书中用到的字体（Libertinus Serif、思源宋体 Source Han Serif、
-方正小标宋 FZXiaoBiaoSong-B05S、华文楷体 STKaiti 或楷体 KaiTi、HarmonyOS Sans SC、JetBrainsMono NFM、
-New Computer Modern Math）。主题用到 Typst Universe 上的 `cjk-unbreak` 包，配图用到 `cetz` 包（0.4.2），第一次编译时需要联网，
-Typst 会自动下载并缓存。在仓库根目录执行：
+每次推送 `vX.Y.Z` 形式的 tag，GitHub Actions 会编译全书并发布到 Releases，直接下载 PDF 即可。
+
+自己编译需要 [Typst](https://typst.app) 0.13 和书中用到的字体：思源宋体、霞鹜文楷、JetBrainsMono NFM、
+HarmonyOS Sans SC（Libertinus Serif 与 New Computer Modern Math 由 Typst 自带）。这些字体都可以免费下载，
+`scripts/fetch-fonts.sh` 会按固定的版本下载到 `build/fonts` 并校验哈希。编译时只用这个目录里的字体，不读系统字体，
+所以排出的版面与 Actions 上的完全相同。主题用到 Typst Universe 上的 `cjk-unbreak` 包，配图用到 `cetz` 包（0.4.2），
+第一次编译时需要联网，Typst 会自动下载并缓存。在仓库根目录执行：
 
 ```
-typst compile --root . book/main.typ build/book.pdf
+bash scripts/fetch-fonts.sh
+typst compile --root . --font-path build/fonts --ignore-system-fonts book/main.typ build/book.pdf
 ```
 
 ## 测试
