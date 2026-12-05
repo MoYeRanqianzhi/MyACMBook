@@ -23,11 +23,11 @@ jobs:
   book:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # 字体约 100 MB，按下载脚本的内容缓存：脚本里的版本或哈希一变，缓存就作废，重新下载。
       - name: 缓存字体
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: build/fonts
           key: fonts-${{ hashFiles('scripts/fetch-fonts.sh') }}
@@ -44,19 +44,21 @@ jobs:
             typst-x86_64-unknown-linux-musl/typst
           typst --version
 
-      # 与 tests/run.py 的 build_book 用同样的参数。Typst 的任何输出（包括 unknown font family 这类警告）
-      # 都算失败：警告通常意味着字形被换成了别的字体，或者交叉引用出了问题。
-      # cjk-unbreak、cetz 两个包由 Typst 在第一次编译时自动下载。
+      # 与 tests/run.py 的 build_book 用同样的参数。Typst 的警告（例如 unknown font family）也算失败：
+      # 警告通常意味着字形被换成了别的字体，或者交叉引用出了问题。
+      # cjk-unbreak、cetz 等包由 Typst 在第一次编译时自动下载，下载进度也打印在输出里，
+      # 所以这里只查以 warning: 或 error: 开头的行，不能像 run.py 那样把任何输出都当作失败。
       - name: 编译
         run: |
           mkdir -p build
           out=$(typst compile --root . --font-path build/fonts --ignore-system-fonts \
             book/main.typ build/book.pdf 2>&1) || { echo "$out"; exit 1; }
-          if [ -n "$out" ]; then echo "$out"; exit 1; fi
+          echo "$out"
+          if grep -qE '^(warning|error):' <<<"$out"; then exit 1; fi
           ls -l build/book.pdf
 
       - name: 上传 PDF
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: MyACMBook-pdf
           path: build/book.pdf
