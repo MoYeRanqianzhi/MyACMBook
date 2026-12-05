@@ -75,4 +75,4 @@
    许可证按用户选择：代码 MIT（`LICENSE`），正文、配图与题目讲解 CC BY 4.0（`LICENSE-CC-BY-4.0`），README 末尾有说明。
 6. 自动构建（用户 2026-12-05 看过 CI 产出的 PDF 后同意合并）：`.github/workflows/book.yml` 每次推送都编译全书，PDF 作为 artifact；
    推送 `vX.Y.Z` tag 时建 Release 并附 PDF（带 `-rc.N` 等后缀标为预发布）。书只用 `scripts/fetch-fonts.sh` 下载的字体编译（`--ignore-system-fonts`），
-   为此标题字体换成思源宋体 Bold、楷体换成霞鹜文楷。Release 那一步还没实际跑过；用户说稍后发布，发布前先问用户。
+   为此标题字体换成思源宋体 Bold、楷体换成霞鹜文楷。Release 那一步还没实际跑过。用户 2026-12-05 授权：t14 合并、润色、检查完后直接打 v0.2.0 发布，不必再问。
