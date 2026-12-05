@@ -41,7 +41,7 @@ struct Min25 {
         return primeTable([](ll) { return 1LL; }, [](ll v) { return v - 1; });
     }
     static Z triangle(ll v) {
-        ll a = v % MOD;  // 先缩小因子，再用整数除以 2
+        ll a = v % MOD;  // 先取模，再求相邻两数之积的一半
         return Z(a * (a + 1) / 2 - 1);
     }
     auto primeSums() const { return primeTable([](ll p) { return Z(p); }, triangle); }

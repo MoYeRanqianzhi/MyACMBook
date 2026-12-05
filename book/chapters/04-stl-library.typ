@@ -309,35 +309,35 @@ GCC 的 pb_ds 提供标准库以外的容器和查询。主模板的 `<bits/stdc
 
 == rope：共享结点的可持久化序列 <tpl:rope>
 
-如果要按位置插入、删除一整段，或改完数组还要查询旧版本，可以用 GCC 的 `__gnu_cxx::rope<T>`。它用一棵按需平衡的二叉树表示序列，叶子存放一段元素，内部结点记录长度。复制根指针只需 $O(1)$，两份序列共享整棵树。修改时不会改写共享的结点，所以旧版本仍然有效。主模板的 `<bits/stdc++.h>` 不包含 `<ext/rope>`，要连头文件一起抄。`crope` 就是 `rope<char>`。
+如果要按位置插入或删除一整段，或者改完数组还要查询旧版本，可以用 GCC 的 `__gnu_cxx::rope<T>`。它用一棵按需重新平衡的二叉树表示序列：叶子存放一段连续的元素，内部结点记录长度。复制一个 rope 只复制根指针，用时 $O(1)$，两份序列共享整棵树。修改时不会改写共享的结点，所以旧版本仍然有效。主模板的 `<bits/stdc++.h>` 不包含 `<ext/rope>`，要把下面代码开头的 `#include` 和 `using` 一起抄上。`crope` 就是 `rope<char>`。
 
 #code-file("/code/stl-library/rope-usage.cpp", title: "插入和截取、区间翻转与保留数组版本")
-#usage[`ropeUsage()` 输出 `e dae 3 10 20`。要翻转左闭右开的 $[l,r)$，先备好同一序列的逆序副本；正序中的这一段对应逆序中的 $[n-r,n-l)$。交换两段后，两棵树仍然互为逆序，可以接着翻转。如果还要插入或删除，也要在逆序副本的对应位置同步修改，插入的片段要倒过来。]
+#usage[`ropeUsage()` 输出 `e dae 3 10 20`。翻转左闭右开的 $[l,r)$ 时，要事先备好同一序列的逆序副本，正序中的这一段对应逆序副本中的 $[n-r,n-l)$。把两段互换以后，两棵树仍然互为逆序，可以继续翻转别的区间。如果还要插入或删除，逆序副本的对应位置也要同步修改，插入的片段要倒过来。]
 
-下表用 `R` 表示 `rope<T>`，`S` 表示 `size_t`，`P` 表示 `const T*`，`C` 表示 `const R&`。构造函数中的 `A` 是 `R::allocator_type`，`D` 是 `const A&`，通常不用填写分配器。`I` 是 `R::const_iterator`，`J` 是 `R::iterator`。位置从 0 开始，`p` 是起点，`k` 是长度，不是右端点。表中的 $h$ 是树高，平衡时为 $O(log n)$。
+下表用 `R` 表示 `rope<T>`，`S` 表示 `size_t`，`P` 表示 `const T*`，`C` 表示 `const R&`。构造函数里的 `A` 是 `R::allocator_type`，`D` 是 `const A&`，分配器通常不用填。`I` 是 `R::const_iterator`，`J` 是 `R::iterator`。位置从 0 开始；`p` 是起点，`k` 是长度，不是右端点。表中的 $h$ 是树高，树平衡时为 $O(log n)$。
 
 #api(
   [`R(D a = A())`\ `R(T x, D a = A())`\ `R(C t, D a = A())`], [分别构造空序列、单元素序列和共享结点的副本], [$O(1)$],
-  [`R(P s, D a = A())`\ `R(P s, S k, D a = A())`\ `R(P f, P e, D a = A())`], [从零结尾的串、前 $k$ 项或指针区间 $[f,e)$ 复制元素。整数数组里可以有 0，应传长度或两个指针], [$O(k)$，$k$ 为复制项数],
-  [`R(S k, T x, D a = A())`], [用 $k$ 个 `x` 构造序列。取 $k>0$；要建空序列就用 `R()`], [$O(log k)$ 次拼接],
-  [`R(const I& f, const I& e, D a = A())`\ `R(const J& f, const J& e, D a = A())`], [从同一棵树的迭代器区间 $[f,e)$ 截取子序列，不是接受任意容器迭代器的构造函数], [同 `substr`],
-  [`R& operator=(C t)`\ `S size() const`\ `bool empty() const`], [赋值后与 `t` 共享结点。后两项分别返回长度、判断是否为空], [$O(1)$；赋值另计回收旧树],
-  [`T operator[](S p) const`\ `T at(S p) const`\ `T front() const`\ `T back() const`], [按下标取值要求 $p<n$。取首项或末项要求序列非空], [$O(h)$],
-  [`I begin() const`\ `I end() const`\ `I begin()`\ `I end()`], [返回首位置和尾后位置。非只读对象默认也得到只读迭代器。顺序遍历会暂存当前叶子的位置], [取端点 $O(1)$；跨叶至多 $O(h)$],
-  [`J mutable_begin()`\ `J mutable_end()`], [首位置可能要从根走到第一个叶子，尾后位置不用查找], [首位置 $O(h)$，尾后 $O(1)$],
-  [`R substr(S p, S k = 1) const`\ `R substr(I f, I e) const`\ `R substr(J f, J e) const`\ `R substr(I f)`\ `R substr(J f) const`], [截取 $[p,p+k)$ 或 $[f,e)$ 并返回新树。只给一个位置时只取一项，不是取到末尾。单个可写迭代器用 `as_const(r).substr(f)`，免得两个重载发生歧义], [通常 $O(h)$],
+  [`R(P s, D a = A())`\ `R(P s, S k, D a = A())`\ `R(P f, P e, D a = A())`], [复制以零结尾的数组、从 `s` 起的 $k$ 项或指针区间 $[f,e)$ 中的元素。整数数组中间可能有 0，所以要传长度或两个指针], [$O(k)$，$k$ 为复制项数],
+  [`R(S k, T x, D a = A())`], [构造由 $k$ 个 `x` 组成的序列。$k$ 要大于 0，空序列用 `R()` 构造], [$O(log k)$ 次拼接],
+  [`R(const I& f, const I& e, D a = A())`\ `R(const J& f, const J& e, D a = A())`], [截取同一棵树上迭代器区间 $[f,e)$ 的子序列。只能传 rope 自己的迭代器，不能传别的容器的], [同 `substr`],
+  [`R& operator=(C t)`\ `S size() const`\ `bool empty() const`], [赋值后与 `t` 共享结点。`size` 返回长度，`empty` 判断是否为空], [$O(1)$；回收旧树的时间另算],
+  [`T operator[](S p) const`\ `T at(S p) const`\ `T front() const`\ `T back() const`], [按下标取值，要求 $p<n$。`front`、`back` 要求序列非空], [$O(h)$],
+  [`I begin() const`\ `I end() const`\ `I begin()`\ `I end()`], [返回首位置和尾后位置。即使对象不是 const，得到的也是只读迭代器。迭代器会记住当前所在的叶子，所以顺序遍历很快], [取端点 $O(1)$；走到下一个叶子至多 $O(h)$],
+  [`J mutable_begin()`\ `J mutable_end()`], [返回可写迭代器。取首位置可能要从根走到第一个叶子，尾后位置不用查找], [首位置 $O(h)$，尾后 $O(1)$],
+  [`R substr(S p, S k = 1) const`\ `R substr(I f, I e) const`\ `R substr(J f, J e) const`\ `R substr(I f)`\ `R substr(J f) const`], [截取 $[p,p+k)$ 或 $[f,e)$，返回一棵新树。只给一个位置时只取一项，不是取到末尾。只传一个可写迭代器时写 `as_const(r).substr(f)`，否则两个重载会有歧义], [通常 $O(h)$],
 )
 
-截取只要沿两条边界向下找，完整的子树可以直接共享。下表按下标编辑，给出未触发重建时的常见开销；若拼接触发重新平衡，或删除后要回收不再共享的结点，一次操作也可能用到线性时间。
+截取时只需沿两条边界向下走，中间完整的子树直接共享。下表是按位置编辑的函数，给出的是没有触发重建时的常见开销。如果拼接触发了重新平衡，或者删除后要回收不再共享的结点，一次操作也可能用到线性时间。
 #api(
-  [`void insert(S p)`\ `void insert(S p, T x)`\ `void insert(S p, C t)`\ `void insert(S p, S k, T x)`], [在 `p` 之前插入一个 `T()`、一个 `x`、整棵 `t` 或 $k$ 个 `x`。允许 `p == size()`，此时插在末尾；重复次数取正数], [通常 $O(h)$；重复项另计建树],
-  [`void insert(S p, P s)`\ `void insert(S p, P s, S k)`\ `void insert(S p, P f, P e)`\ `void insert(S p, const I& f, const I& e)`\ `void insert(S p, const J& f, const J& e)`], [插入零结尾的串、指针起始的 $k$ 项或半开区间。指针指向的元素要复制，树的迭代器区间可以共享], [通常 $O(h)$；指针另加 $O(k)$],
-  [`void erase(S p, S k)`\ `void replace(S p, T x)`\ `R::reference mutable_reference_at(S p)`], [从 `p` 起删除 $k$ 项。后两项可改写已有的一项：用 `replace(p, x)` 或 `mutable_reference_at(p) = x`，后者是可赋值的代理而非 `T&`], [通常 $O(h)$；取代理 $O(1)$],
+  [`void insert(S p)`\ `void insert(S p, T x)`\ `void insert(S p, C t)`\ `void insert(S p, S k, T x)`], [在 `p` 之前插入一个 `T()`、一个 `x`、整棵 `t` 或 $k$ 个 `x`。允许 `p == size()`，这时插在末尾。重复次数要大于 0], [通常 $O(h)$；重复元素建树的时间另算],
+  [`void insert(S p, P s)`\ `void insert(S p, P s, S k)`\ `void insert(S p, P f, P e)`\ `void insert(S p, const I& f, const I& e)`\ `void insert(S p, const J& f, const J& e)`], [插入以零结尾的数组、从 `s` 起的 $k$ 项或一个半开区间。指针指向的元素要复制一份，树的迭代器区间可以直接共享], [通常 $O(h)$；指针另加 $O(k)$],
+  [`void erase(S p, S k)`\ `void replace(S p, T x)`\ `R::reference mutable_reference_at(S p)`], [`erase` 从 `p` 起删除 $k$ 项。后两个函数改写已有的一项：写 `replace(p, x)` 或 `mutable_reference_at(p) = x`；后者返回一个可以赋值的代理对象，不是 `T&`], [通常 $O(h)$；取代理 $O(1)$],
   [`void replace(S p, C t)`\ `void replace(S p, S k, C t)`\ `void replace(S p, S k, T x)`], [把一项或 $k$ 项换成整棵 `t`。最后一种把 $k$ 项换成一个 `x`，不是填入 $k$ 个 `x`], [通常 $O(h)$],
-  [`void replace(S p, P s)`\ `void replace(S p, S k, P s)`\ `void replace(S p, P s, S m)`\ `void replace(S p, S k, P s, S m)`], [把一项或 $k$ 项换成零结尾的串，或换成指针 `s` 起的 $m$ 项], [通常 $O(h+m)$，$m$ 为输入长度],
-  [`void replace(S p, P f, P e)`\ `void replace(S p, S k, P f, P e)`\ `void replace(S p, const I& f, const I& e)`\ `void replace(S p, S k, const I& f, const I& e)`\ `void replace(S p, const J& f, const J& e)`\ `void replace(S p, S k, const J& f, const J& e)`], [把一项或 $k$ 项换成区间 $[f,e)$。迭代器区间的两个端点必须来自同一棵树], [通常 $O(h)$；指针另加复制时间],
-  [`R& append()`\ `R& append(T x)`\ `R& append(C t)`\ `R& append(S k, T x)`\ `void push_back(T x)`], [在末尾追加元素或整棵树。不传参数会追加一个 `T()`。重复次数取正数；`append` 返回本身], [通常 $O(1)$；重复项另计建树],
-  [`R& append(P s)`\ `R& append(P s, S k)`\ `R& append(P f, P e)`\ `R& append(I f, I e)`], [在末尾追加零结尾的串、前 $k$ 项或半开区间], [指针 $O(k)$；迭代器通常 $O(h)$],
-  [`R operator+(C a, C b)`\ `R operator+(C a, T x)`\ `R operator+(C a, P s)`\ `R& operator+=(R& a, C b)`\ `R& operator+=(R& a, T x)`\ `R& operator+=(R& a, P s)`], [左操作数是树。`+` 返回新树，`+=` 修改左边的树并返回它；指针参数要求以零结尾], [通常 $O(1)$；指针另加复制时间],
+  [`void replace(S p, P s)`\ `void replace(S p, S k, P s)`\ `void replace(S p, P s, S m)`\ `void replace(S p, S k, P s, S m)`], [把一项或 $k$ 项换成以零结尾的数组，或换成从 `s` 起的 $m$ 项], [通常 $O(h+m)$，$m$ 为输入长度],
+  [`void replace(S p, P f, P e)`\ `void replace(S p, S k, P f, P e)`\ `void replace(S p, const I& f, const I& e)`\ `void replace(S p, S k, const I& f, const I& e)`\ `void replace(S p, const J& f, const J& e)`\ `void replace(S p, S k, const J& f, const J& e)`], [把一项或 $k$ 项换成区间 $[f,e)$。用迭代器时，两个端点必须来自同一棵树], [通常 $O(h)$；传指针时另加复制的时间],
+  [`R& append()`\ `R& append(T x)`\ `R& append(C t)`\ `R& append(S k, T x)`\ `void push_back(T x)`], [在末尾追加元素或整棵树。不传参数时追加一个 `T()`。重复次数要大于 0。`append` 返回自身的引用], [通常 $O(1)$；重复元素建树的时间另算],
+  [`R& append(P s)`\ `R& append(P s, S k)`\ `R& append(P f, P e)`\ `R& append(I f, I e)`], [在末尾追加以零结尾的数组、从 `s` 起的 $k$ 项或一个半开区间], [指针 $O(k)$；迭代器通常 $O(h)$],
+  [`R operator+(C a, C b)`\ `R operator+(C a, T x)`\ `R operator+(C a, P s)`\ `R& operator+=(R& a, C b)`\ `R& operator+=(R& a, T x)`\ `R& operator+=(R& a, P s)`], [左操作数必须是 rope。`+` 返回新树，`+=` 修改左边的树并返回它。传指针时，数组要以零结尾], [通常 $O(1)$；传指针时另加复制的时间],
 )
-#warn[`rope` 不在 `std` 里。`operator[]` 和 `at` 都按值返回，对整数和字符不能写 `r[i] = x`。`at` 也不检查越界，不要指望位置超过 `size()` 时会抛异常。有些版本在用零个重复元素建树时不会初始化根指针，要用空构造函数代替。传指针和长度时，如果长度要写成常量零，用 `size_t{0}`；单写 `0` 还可能被当作尾指针。修改后重新取得迭代器。每个结点都有指针和引用计数，常数和内存开销比数组大；只做下标读写又不用保留旧版本时，选 `vector`。]
+#warn[`rope` 不在 `std` 里。`operator[]` 和 `at` 都按值返回：元素是整数或字符时，`r[i] = x` 编译不过；元素是结构体时虽然能编译，改的却只是一个临时副本。`at` 也不检查越界，位置超过 `size()` 时不会抛异常。有的版本用 0 个重复元素建树时不初始化根指针，建空序列要用无参构造函数。传指针和长度时，如果长度是常量 0，要写成 `size_t{0}`：单写 `0` 也能转换成指针，会和传两个指针的重载混淆。修改之后要重新取迭代器。每个结点都带指针和引用计数，常数和内存开销都比数组大；如果只按下标读写，也不需要旧版本，就用 `vector`。]
