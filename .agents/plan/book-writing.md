@@ -73,3 +73,6 @@
 4. r01 报告的内容和配图建议已全部做完（t12、t13）。第 9 章树哈希代码已改为不跨页；第 18 章的半空页要改内容才能消除，用户说可以忽略（2026-12-04）。下一步待用户决定。
 5. 已开源（2026-12-04）：公开仓库 MoYeRanqianzhi/MyACMBook，默认分支 main（原 master 已改名），第一个 tag v0.1.0（239 页，531 项测试通过）。
    许可证按用户选择：代码 MIT（`LICENSE`），正文、配图与题目讲解 CC BY 4.0（`LICENSE-CC-BY-4.0`），README 末尾有说明。
+6. 自动构建（用户 2026-12-05 看过 CI 产出的 PDF 后同意合并）：`.github/workflows/book.yml` 每次推送都编译全书，PDF 作为 artifact；
+   推送 `vX.Y.Z` tag 时建 Release 并附 PDF（带 `-rc.N` 等后缀标为预发布）。书只用 `scripts/fetch-fonts.sh` 下载的字体编译（`--ignore-system-fonts`），
+   为此标题字体换成思源宋体 Bold、楷体换成霞鹜文楷。Release 那一步还没实际跑过；用户说稍后发布，发布前先问用户。
