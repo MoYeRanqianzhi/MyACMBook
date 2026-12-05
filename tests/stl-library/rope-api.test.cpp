@@ -86,5 +86,7 @@ int main() {
     zeros.append(); zeros.insert(0);
     check(zeros, string(2, '\0'));
     const char binary[] = {'a', '\0', 'b'};
+    check(R(binary, size_t{0}), "");
+    check(zeros.append(binary, size_t{0}), string(2, '\0'));
     check(R(binary, 3), string(binary, 3));
 }

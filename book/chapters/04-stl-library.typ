@@ -309,12 +309,12 @@ GCC 的 pb_ds 提供标准库以外的容器和查询。主模板的 `<bits/stdc
 
 == rope：共享结点的可持久化序列 <tpl:rope>
 
-如果要按位置插入、删除一整段，或改完数组还要查询旧版本，可以用 GCC 的 `__gnu_cxx::rope<T>`。它用一棵按需平衡的二叉树表示序列，叶子存放一段元素，内部结点记录长度。复制时只共享根，耗时 $O(1)$；修改时共享的部分不会被原地改写，所以旧版本仍然有效。主模板的 `<bits/stdc++.h>` 不包含 `<ext/rope>`，要连头文件一起抄。`crope` 就是 `rope<char>`。
+如果要按位置插入、删除一整段，或改完数组还要查询旧版本，可以用 GCC 的 `__gnu_cxx::rope<T>`。它用一棵按需平衡的二叉树表示序列，叶子存放一段元素，内部结点记录长度。复制根指针只需 $O(1)$，两份序列共享整棵树。修改时不会改写共享的结点，所以旧版本仍然有效。主模板的 `<bits/stdc++.h>` 不包含 `<ext/rope>`，要连头文件一起抄。`crope` 就是 `rope<char>`。
 
 #code-file("/code/stl-library/rope-usage.cpp", title: "插入和截取、区间翻转与保留数组版本")
 #usage[`ropeUsage()` 输出 `e dae 3 10 20`。要翻转左闭右开的 $[l,r)$，先备好同一序列的逆序副本；正序中的这一段对应逆序中的 $[n-r,n-l)$。交换两段后，两棵树仍然互为逆序，可以接着翻转。如果还要插入或删除，也要在逆序副本的对应位置同步修改，插入的片段要倒过来。]
 
-下表用 `R` 表示 `rope<T>`，`S` 表示 `size_t`，`P` 表示 `const T*`，`C` 表示 `const R&`。构造函数中的 `A` 是 `R::allocator_type`，`D` 是 `const A&`，通常不用填写分配器。`I` 是 `R::const_iterator`，`J` 是 `R::iterator`。位置从 0 开始，`p` 是起点，`k` 是长度，不是右端点。
+下表用 `R` 表示 `rope<T>`，`S` 表示 `size_t`，`P` 表示 `const T*`，`C` 表示 `const R&`。构造函数中的 `A` 是 `R::allocator_type`，`D` 是 `const A&`，通常不用填写分配器。`I` 是 `R::const_iterator`，`J` 是 `R::iterator`。位置从 0 开始，`p` 是起点，`k` 是长度，不是右端点。表中的 $h$ 是树高，平衡时为 $O(log n)$。
 
 #api(
   [`R(D a = A())`\ `R(T x, D a = A())`\ `R(C t, D a = A())`], [分别构造空序列、单元素序列和共享结点的副本], [$O(1)$],
@@ -324,11 +324,11 @@ GCC 的 pb_ds 提供标准库以外的容器和查询。主模板的 `<bits/stdc
   [`R& operator=(C t)`\ `S size() const`\ `bool empty() const`], [赋值后与 `t` 共享结点。后两项分别返回长度、判断是否为空], [$O(1)$；赋值另计回收旧树],
   [`T operator[](S p) const`\ `T at(S p) const`\ `T front() const`\ `T back() const`], [按下标取值要求 $p<n$。取首项或末项要求序列非空], [$O(h)$],
   [`I begin() const`\ `I end() const`\ `I begin()`\ `I end()`], [返回首位置和尾后位置。非只读对象默认也得到只读迭代器。顺序遍历会暂存当前叶子的位置], [取端点 $O(1)$；跨叶至多 $O(h)$],
-  [`J mutable_begin()`\ `J mutable_end()`], [需要以可写迭代器指定区间时，用这两个函数取首位置和尾后位置], [$O(1)$],
+  [`J mutable_begin()`\ `J mutable_end()`], [首位置可能要从根走到第一个叶子，尾后位置不用查找], [首位置 $O(h)$，尾后 $O(1)$],
   [`R substr(S p, S k = 1) const`\ `R substr(I f, I e) const`\ `R substr(J f, J e) const`\ `R substr(I f)`\ `R substr(J f) const`], [截取 $[p,p+k)$ 或 $[f,e)$ 并返回新树。只给一个位置时只取一项，不是取到末尾。单个可写迭代器用 `as_const(r).substr(f)`，免得两个重载发生歧义], [通常 $O(h)$],
 )
 
-这里 $h$ 是树高，平衡时为 $O(log n)$。截取只要沿两条边界向下找，完整的子树可以直接共享。下表按下标编辑，给出未触发重建时的常见开销；若拼接触发重新平衡，或删除后要回收不再共享的结点，一次操作也可能用到线性时间。
+截取只要沿两条边界向下找，完整的子树可以直接共享。下表按下标编辑，给出未触发重建时的常见开销；若拼接触发重新平衡，或删除后要回收不再共享的结点，一次操作也可能用到线性时间。
 #api(
   [`void insert(S p)`\ `void insert(S p, T x)`\ `void insert(S p, C t)`\ `void insert(S p, S k, T x)`], [在 `p` 之前插入一个 `T()`、一个 `x`、整棵 `t` 或 $k$ 个 `x`。允许 `p == size()`，此时插在末尾；重复次数取正数], [通常 $O(h)$；重复项另计建树],
   [`void insert(S p, P s)`\ `void insert(S p, P s, S k)`\ `void insert(S p, P f, P e)`\ `void insert(S p, const I& f, const I& e)`\ `void insert(S p, const J& f, const J& e)`], [插入零结尾的串、指针起始的 $k$ 项或半开区间。指针指向的元素要复制，树的迭代器区间可以共享], [通常 $O(h)$；指针另加 $O(k)$],
@@ -340,4 +340,4 @@ GCC 的 pb_ds 提供标准库以外的容器和查询。主模板的 `<bits/stdc
   [`R& append(P s)`\ `R& append(P s, S k)`\ `R& append(P f, P e)`\ `R& append(I f, I e)`], [在末尾追加零结尾的串、前 $k$ 项或半开区间], [指针 $O(k)$；迭代器通常 $O(h)$],
   [`R operator+(C a, C b)`\ `R operator+(C a, T x)`\ `R operator+(C a, P s)`\ `R& operator+=(R& a, C b)`\ `R& operator+=(R& a, T x)`\ `R& operator+=(R& a, P s)`], [左操作数是树。`+` 返回新树，`+=` 修改左边的树并返回它；指针参数要求以零结尾], [通常 $O(1)$；指针另加复制时间],
 )
-#warn[`rope` 不在 `std` 里。`operator[]` 和 `at` 都按值返回，对整数和字符不能写 `r[i] = x`。`at` 也不检查越界，不要指望位置超过 `size()` 时会抛异常。有些版本在用零个重复元素建树时不会初始化根指针，要用空构造函数代替。修改后重新取得迭代器。每个结点都有指针和引用计数，常数和内存开销比数组大；只做下标读写又不用保留旧版本时，选 `vector`。]
+#warn[`rope` 不在 `std` 里。`operator[]` 和 `at` 都按值返回，对整数和字符不能写 `r[i] = x`。`at` 也不检查越界，不要指望位置超过 `size()` 时会抛异常。有些版本在用零个重复元素建树时不会初始化根指针，要用空构造函数代替。传指针和长度时，如果长度要写成常量零，用 `size_t{0}`；单写 `0` 还可能被当作尾指针。修改后重新取得迭代器。每个结点都有指针和引用计数，常数和内存开销比数组大；只做下标读写又不用保留旧版本时，选 `vector`。]
