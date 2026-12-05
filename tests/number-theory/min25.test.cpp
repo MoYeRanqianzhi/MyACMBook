@@ -55,4 +55,12 @@ int main() {
     for (int i = 0; i < sz(c); ++i) { g[i] -= c[i]; mg[i] = -c[i]; }
     auto [a, b] = DuSieve(limit).sum(n);
     assert(s.sum(g, phiPower) == Z(a) && s.sum(mg, muPower) == Z(b));
+
+    // n 超过 int 的范围，递归里的商必须用 ll。欧拉函数之和的精确值 30396355092886216366 超出 64 位，
+    // 由独立的大整数程序求出，模 MOD 为 111732206；梅滕斯函数 M(10^10) = -33722 是公开的数值。
+    Min25 big(10000000000LL);
+    c = big.counts(); g = big.primeSums(); mg.assign(sz(c), 0);
+    for (int i = 0; i < sz(c); ++i) { g[i] -= c[i]; mg[i] = -c[i]; }
+    assert(big.sum(g, phiPower) == Z(111732206));
+    assert(big.sum(mg, muPower) == Z(-33722));
 }
